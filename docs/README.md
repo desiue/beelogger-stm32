@@ -21,6 +21,7 @@ Alle Seiten nach Themen. Wer neu ist: oben anfangen.
 | [OTAA-Einrichtung (PDF)](ttn/STM32_LORA_OTAA_Einrichtung_261107.pdf) | Kurzanleitung nur TTN-Konsole, OTAA, mit Bildern |
 | [Server](server.md) | `beelogger_log.php`: Speicherregeln (220/520 s), Service-Werte, `ServerZeitSteuerung()`, `lora_downlink.php` einbinden |
 | [Server-Alarme](server_alarme.md) | Schwarmalarm, Triggeralarme, Tageswächter, Weitergabe an BEEP/ThingSpeak |
+| [Dragino LSN50 v2](dragino_lsn50.md) | käuflicher LoRaWAN-Knoten mit Original-Firmware als Waage: TTN, AT-Befehle, Payload-Formatter, Webhook, Kalibrierung, Verdrahtung |
 | [ATmega-Logger](../atmega_lora/README.md) | Universal 1.x und beeloggerSMD: Vorschlag 261107 (ABP) und 261119 (OTAA), [Testaufbau Uno](../atmega_lora/testaufbau_uno.md) |
 
 ## Wie es funktioniert
