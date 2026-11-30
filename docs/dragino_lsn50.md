@@ -244,27 +244,25 @@ HX711 an Dragino (Aderfarben unseres Kabels):
 
 | HX711 | Ader | Dragino |
 |---|---|---|
-| GND | blau | GND |
-| DT | grün | PB13, Klemme 21 |
-| SCK | gelb | PA12, Klemme 24 |
-| VCC | rot | +5V |
+| GND | blau | GND, Klemme 15 |
+| DT | grün | PB12, Klemme 20 |
+| SCK | gelb | PA11, Klemme 23 |
+| VCC | rot | +5V, Klemme 14 |
 
 DS18B20 an Dragino:
 
 | DS18B20 (unser Kabel) | Dragino |
 |---|---|
-| rot = Daten | PB3, Klemme 8 |
-| weiß = Versorgung | VDD, Klemme 6 |
+| weiß = Daten | PB3, Klemme 8 |
+| rot = Versorgung | VDD, Klemme 13 |
 | schwarz und Schirm = Masse | GND, Klemme 12 |
 
-**Klemmen prüfen:** Der Hersteller nennt für den HX711 DT = **PB12** (Klemme 20) und SCK = **PA11**
-(Klemme 23): Pinbild und Anschlussfoto im Handbuch, `stm32l0xx_hw_conf.h:216-219`. Maßgeblich sind diese
-Angaben; die Klemmen in der Tabelle oben sind an unserem Gerät noch nicht nachgeprüft. Ebenso ist beim
-DS18B20 „VDD, Klemme 6“ ungeprüft: VDD liegt laut Pinbild auf Klemme 1 und 13.
+**Beim Abzählen aufpassen:** Die Nummern sind die aus dem Pinbild „LSN50 v2“ im Handbuch. Jede Lötreihe hat
+13 Anschlüsse, die Schraubklemme nur 12 Pole: an JP3 liegen auf der Klemme die Nummern 2–13, an JP4 die
+Nummern 14–25. Geprüft am 01.12.2026 an Fotos beider Geräte gegen das Pinbild; die Firmware liest den HX711 an
+PB12/PA11 (`stm32l0xx_hw_conf.h:216-219`).
 
-**Achtung:** Die Aderfarben sind nicht genormt. Bei unserem Fühler ist **rot die Datenleitung** und weiß die
-Versorgung. Vor dem Anschließen die Belegung des eigenen Fühlers prüfen. Das Handbuch nennt für den DS18B20
-ebenfalls PB3.
+Die Aderfarben sind nicht genormt: vor dem Anschließen die Belegung des eigenen Fühlers prüfen.
 
 Mit diesem Aufbau liefert das Gerät eine Temperatur (22,0 und 21,6 °C am 30.11.2026).
 
