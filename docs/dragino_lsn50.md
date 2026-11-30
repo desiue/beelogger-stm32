@@ -190,7 +190,8 @@ Die Temperaturkompensation macht der beelogger-Server.
 `AT+CFG` am 30.11.2026): jedes Gerät mit eigener Waage kalibrieren.
 
 Ein zweites Gerät haben wir am 30.11.2026 nach den Abschnitten 2 bis 7 eingerichtet (eigene TTN-Anwendung,
-eigener Server-Ordner, eigener Webhook): erster Datensatz 23:32. Seine Kalibrierung steht noch aus.
+eigener Server-Ordner, eigener Webhook): erster Datensatz 23:32. Kalibriert am 30.11.2026: Faktor 27.0,
+11 kg aufgelegt, Anzeige 10,303 kg (23:49) → 27,0 × 10,303 / 11 = 25,3. Danach 11,010 kg (23:53).
 
 ### Achtung: Neustart und Batteriewechsel
 
