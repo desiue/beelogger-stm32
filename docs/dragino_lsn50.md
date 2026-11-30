@@ -201,16 +201,20 @@ wählen und den Rest anders ausgleichen (ungetestet).
 
 ## Einstellen ohne Kabel (Downlink)
 
-Laut Hersteller-Quellcode (`main.c`, Empfang der Downlinks), **von uns noch nicht getestet**. In TTN beim
-Gerät unter *Messaging → Downlink* als Hex senden. Das Gerät ist Class A: Es empfängt erst nach seinem
+Befehle laut Hersteller-Quellcode (`main.c`, Empfang der Downlinks), am 30.11.2026 am Gerät getestet
+(über die TTN-API auf FPort 2 gesendet, seriell zurückgelesen). In TTN beim Gerät unter
+*Messaging → Downlink* als Hex senden. Das Gerät ist Class A: Es empfängt erst nach seinem
 nächsten Uplink.
 
 | Hex | Wirkung |
 |---|---|
 | `01 00 02 58` | Sendeabstand 600 s (3 Byte Sekunden nach `01`) |
 | `04 FF` | Neustart wie `ATZ` (siehe Warnung oben) |
-| `08 01` | Tara wie `AT+WEIGRE` |
+| `08 01` | Tara wie `AT+WEIGRE` (empfangen; Wirkung nicht messbar, die Waage stand schon bei 0) |
 | `08 02 00 FA` | Faktor 25.0 wie `AT+WEIGAP` (Wert × 10 in 2 Byte) |
+
+Gemessen: `01 00 00 3C` → `AT+TDC=?` liest 60000, blieb auch nach `04 FF` erhalten; `01 00 01 2C` → 300000;
+`08 02 00 FA` → 25.0; `08 02 00 FE` → 25.4; `04 FF` → Neustart und neuer Join.
 
 Das serielle Kabel braucht man für den laufenden Betrieb nicht. Nötig ist es für die Ersteinrichtung und um
 Einstellungen zurückzulesen (`AT+CFG`).
@@ -245,6 +249,11 @@ DS18B20 an Dragino:
 | rot = Daten | PB3, Klemme 8 |
 | weiß = Versorgung | VDD, Klemme 6 |
 | schwarz und Schirm = Masse | GND, Klemme 12 |
+
+**Klemmen prüfen:** Der Hersteller nennt für den HX711 DT = **PB12** (Klemme 20) und SCK = **PA11**
+(Klemme 23): Pinbild und Anschlussfoto im Handbuch, `stm32l0xx_hw_conf.h:216-219`. Maßgeblich sind diese
+Angaben; die Klemmen in der Tabelle oben sind an unserem Gerät noch nicht nachgeprüft. Ebenso ist beim
+DS18B20 „VDD, Klemme 6“ ungeprüft: VDD liegt laut Pinbild auf Klemme 1 und 13.
 
 **Achtung:** Die Aderfarben sind nicht genormt. Bei unserem Fühler ist **rot die Datenleitung** und weiß die
 Versorgung. Vor dem Anschließen die Belegung des eigenen Fühlers prüfen. Das Handbuch nennt für den DS18B20
