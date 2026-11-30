@@ -190,8 +190,8 @@ Die Temperaturkompensation macht der beelogger-Server.
 
 **Der Nullpunkt wird nicht gespeichert.** Laut Hersteller-Quellcode v1.8.0 nimmt das Gerät bei jedem Start
 im Modus `MOD=5` neu Tara (`bsp.c:593-603`, `weight.c`: Nullpunkt nur im Arbeitsspeicher). Was dann auf der
-Waage steht, gilt als 0 kg. Beobachtet am 30.11.2026: 11,072 kg vor dem Neustart (22:34), 0,002 kg danach
-(22:38); die Gegenprobe durch Abnehmen des Gewichts steht aus. Bei einem Bienenstock auf der Waage geht
+Waage steht, gilt als 0 kg. Am Gerät bestätigt am 30.11.2026 mit aufliegenden 11 kg: 11,072 kg vor dem
+Neustart (22:34), 0,002 kg danach (22:38), nach dem Abnehmen −11,088 kg (22:43). Bei einem Bienenstock auf der Waage geht
 damit nach Neustart oder Batteriewechsel der Bezug verloren.
 
 **Der Faktor verliert beim Neustart die Nachkommastelle.** Gesetzt war 25.4, nach `ATZ` las
