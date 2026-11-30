@@ -186,6 +186,12 @@ Danach 11,035 kg. Der Faktor gilt nur für diese Zelle und diesen Aufbau (Handbu
 
 Die Temperaturkompensation macht der beelogger-Server.
 
+**Der vorgefundene Faktor ist von Gerät zu Gerät verschieden** (an unseren zwei Geräten 31.0 und 27.0,
+`AT+CFG` am 30.11.2026): jedes Gerät mit eigener Waage kalibrieren.
+
+Ein zweites Gerät haben wir am 30.11.2026 nach den Abschnitten 2 bis 7 eingerichtet (eigene TTN-Anwendung,
+eigener Server-Ordner, eigener Webhook): erster Datensatz 23:32. Seine Kalibrierung steht noch aus.
+
 ### Achtung: Neustart und Batteriewechsel
 
 **Der Nullpunkt wird nicht gespeichert.** Laut Hersteller-Quellcode v1.8.0 nimmt das Gerät bei jedem Start
