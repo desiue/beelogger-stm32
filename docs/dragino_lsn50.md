@@ -330,8 +330,11 @@ Unter der Leer-Schwelle zeigt die Seite das Symbol „leer“, ab der Voll-Schwe
 Die beiden Werte sind unsere Wahl, keine Herstellerangabe. Wegen der flachen Entladekurve warnt die Anzeige erst
 spät.
 
-Die Konfigurationsseite bietet nur feste Vorgaben (`beelogger_config.php`, Auswahl „neuakkuschwellen“), keine passt
-zu 3,6 V. Wer dort speichert, überschreibt die eigenen Werte vermutlich wieder (ungetestet): danach prüfen.
+Die Konfigurationsseite bietet nur feste Vorgaben (`beelogger_config.php`, Auswahl „neuakkuschwellen“). Ab dem
+Server-Paket M41_261201 gibt es dort den Eintrag „Dragino LSN50 (1 x Li-SOCl2-Batterie 3,6V) 3,4V - 3,55V“
+(`install_or_update/beelogger1/beelogger_config.php:3789-3791`, im Code geprüft am 01.12.2026). In M41_261122
+passt keine Vorgabe zu 3,6 V: Wer dort speichert, überschreibt die eigenen Werte vermutlich wieder (ungetestet),
+danach prüfen.
 
 ## 13. Zwei Waagen an einem HX711?
 
