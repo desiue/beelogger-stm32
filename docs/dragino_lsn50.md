@@ -196,13 +196,20 @@ eigener Server-Ordner, eigener Webhook): erster Datensatz 23:32. Kalibriert am 3
 ### Achtung: Neustart und Batteriewechsel
 
 **Der Nullpunkt wird nicht gespeichert.** Laut Hersteller-Quellcode v1.8.0 nimmt das Gerät bei jedem Start
-im Modus `MOD=5` neu Tara (`bsp.c:593-603`, `weight.c`: Nullpunkt nur im Arbeitsspeicher). Was dann auf der
-Waage steht, gilt als 0 kg. Am Gerät bestätigt am 30.11.2026 mit aufliegenden 11 kg: 11,072 kg vor dem
-Neustart (22:34), 0,002 kg danach (22:38), nach dem Abnehmen −11,088 kg (22:43). Bei einem Bienenstock auf der Waage geht
-damit nach Neustart oder Batteriewechsel der Bezug verloren.
+im Modus `MOD=5` neu Tara (`bsp.c:593-603`, `weight.c`: Nullpunkt nur im Arbeitsspeicher). Verlass dich nach
+einem Neustart auf keinen Nullpunkt, unsere zwei Geräte verhielten sich verschieden:
+
+- **Gerät 1** (30.11.2026, mit aufliegenden 11 kg): 11,072 kg vor dem Neustart (22:34), 0,002 kg danach (22:38),
+  nach dem Abnehmen −11,088 kg (22:43). Was beim Start auf der Waage steht, gilt als 0 kg.
+- **Gerät 2** (01.12.2026, Waage leer): nach RESET um 18:49 zeigte es 8,417 kg statt 0 kg. Erst `AT+WEIGRE`
+  brachte 0 g. Die Ursache kennen wir nicht: `AT+WEIGRE` führt im Quellcode dieselben Schritte aus wie die
+  Nullung beim Start (`at.c`, `weightreset`).
+
+Nach jedem Neustart oder Batteriewechsel also den Wert prüfen und bei **leerer** Waage `AT+WEIGRE` (ohne Kabel
+Downlink `08 01`) und `AT+WEIGAP=` neu senden. Bei einem Bienenstock auf der Waage geht damit der Bezug verloren.
 
 **Der Faktor verliert beim Neustart die Nachkommastelle.** Gesetzt war 25.4, nach `ATZ` las
-`AT+WEIGAP=?` 25.0 (30.11.2026; Quellcode `lora.c:1313`, Ganzzahl-Division). Hier sind das rund 1,6 % zu
+`AT+WEIGAP=?` 25.0 (30.11.2026; ebenso an Gerät 2 am 01.12.2026 nach RESET: 25.0 statt 25.3; Quellcode `lora.c:1313`, Ganzzahl-Division). Hier sind das rund 1,6 % zu
 viel Gewicht. Nach jedem Neustart `AT+WEIGAP=` erneut senden oder von vornherein einen ganzzahligen Faktor
 wählen und den Rest anders ausgleichen (ungetestet). Ohne Kabel geht das erneute Senden per Downlink
 (nächster Abschnitt, `08 02 …`). Ein Batteriewechsel selbst ist an unseren Geräten ungetestet.
