@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 30.11.2026 · gilt für: Dragino LSN50 v2, Image v1.8.0, EU868 · geprüft am Gerät am 30.11.2026
+Stand: 01.12.2026 · gilt für: Dragino LSN50 v2, Image v1.8.0, EU868 · geprüft am Gerät am 30.11. und 01.12.2026
 (Anmeldung, Uplink, Formatter, Webhook, Kalibrierung, `AT+TDC`). Abschnitte oder Zeilen mit „ungetestet“
 sind nicht am Gerät nachvollzogen. Keine beelogger-STM32-Firmware: hier läuft die Original-Firmware von Dragino.
 
@@ -204,7 +204,8 @@ damit nach Neustart oder Batteriewechsel der Bezug verloren.
 **Der Faktor verliert beim Neustart die Nachkommastelle.** Gesetzt war 25.4, nach `ATZ` las
 `AT+WEIGAP=?` 25.0 (30.11.2026; Quellcode `lora.c:1313`, Ganzzahl-Division). Hier sind das rund 1,6 % zu
 viel Gewicht. Nach jedem Neustart `AT+WEIGAP=` erneut senden oder von vornherein einen ganzzahligen Faktor
-wählen und den Rest anders ausgleichen (ungetestet).
+wählen und den Rest anders ausgleichen (ungetestet). Ohne Kabel geht das erneute Senden per Downlink
+(nächster Abschnitt, `08 02 …`). Ein Batteriewechsel selbst ist an unseren Geräten ungetestet.
 
 ## Einstellen ohne Kabel (Downlink)
 
@@ -222,6 +223,17 @@ nächsten Uplink.
 
 Gemessen: `01 00 00 3C` → `AT+TDC=?` liest 60000, blieb auch nach `04 FF` erhalten; `01 00 01 2C` → 300000;
 `08 02 00 FA` → 25.0; `08 02 00 FE` → 25.4; `04 FF` → Neustart und neuer Join.
+
+Sendeabstände zum Abschreiben (die Zahl nach `01` sind Sekunden):
+
+| Abstand | Hex | geprüft |
+|---|---|---|
+| 5 min | `01 00 01 2C` | 30.11.2026, seriell zurückgelesen |
+| 10 min | `01 00 02 58` | 01.12.2026 an zwei Geräten, Datensätze danach im 10-min-Abstand |
+| 30 min | `01 00 07 08` | ungetestet (umgerechnet) |
+| 60 min | `01 00 0E 10` | ungetestet (umgerechnet) |
+
+Der neue Abstand gilt erst nach dem noch laufenden alten Intervall.
 
 Das serielle Kabel braucht man für den laufenden Betrieb nicht. Nötig ist es für die Ersteinrichtung und um
 Einstellungen zurückzulesen (`AT+CFG`).
@@ -295,6 +307,24 @@ Das Gerät kann beides: `AT+NJM=1` = OTAA (ausgeliefert und von uns benutzt), `A
 EVE ES-261520 (Li-SOCl2-Zelle ER26500 mit Kondensator SPC1520), 3,6 V, 8500 mAh laut Händlerangabe.
 **Nicht wiederaufladbar, nie an ein Ladegerät anschließen.** Die Spannung dieser Zellenart bleibt lange fast
 gleich und zeigt die Restkapazität schlecht an.
+
+### Akku-Anzeige auf dem beelogger-Server anpassen
+
+Mit der Vorgabe für einen Li-Ion-Akku (`3.8` / `4.0`) zeigt der Server den Akku bei dieser Batterie rot, obwohl
+3,6 V normal sind. Die Schwellen stehen je Logger in `beelogger_ini.php`:
+
+```php
+$AkkuLeerSchwelle = "3.4";
+$AkkuVollSchwelle = "3.55";
+```
+
+Unter der Leer-Schwelle zeigt die Seite das Symbol „leer“, ab der Voll-Schwelle „voll“, dazwischen „halb“
+(`beelogger_show.php:1729-1734`, Stand M41_261122). Am 01.12.2026 an zwei Loggern geprüft: bei 3,64 / 3,65 V „voll“.
+Die beiden Werte sind unsere Wahl, keine Herstellerangabe. Wegen der flachen Entladekurve warnt die Anzeige erst
+spät.
+
+Die Konfigurationsseite bietet nur feste Vorgaben (`beelogger_config.php`, Auswahl „neuakkuschwellen“), keine passt
+zu 3,6 V. Wer dort speichert, überschreibt die eigenen Werte vermutlich wieder (ungetestet): danach prüfen.
 
 ## 13. Zwei Waagen an einem HX711?
 
