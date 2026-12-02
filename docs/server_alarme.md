@@ -62,11 +62,16 @@ auf dem eigenen Server (ReferenzZeit 5 Minuten, 5-Minuten-Takt) und auf dem Comm
 Abstand doppelt so lang; wer das überbrücken will, rechnet einen weiteren Sendeabstand dazu (eigene
 Überlegung aus dem Code, nicht vom beelogger-Team). Ein echter Schwarm wird entsprechend später gemeldet.
 
-**Automatik ab M41_261201** (`beelogger1/beelogger_config.php:1355-1367`, Code gelesen am 01.12.2026, nicht
-ausgeführt): Wenn du beim Speichern den Sommer-Sendeabstand am Tag änderst und der neue Wert höchstens
-15 Minuten ist, hebt der Server eine kleinere ReferenzZeit auf Sendeabstand + 1 Minute an. Ohne diese Änderung
-passiert nichts, auch nicht beim Winter-Abstand. Das Eingabefeld zeigt höchstens 15 (`:2502`, `:2566`): Bei
-15 Minuten Abstand rechnet die Automatik 16, angezeigt werden 15. Prüfe den Wert nach dem Speichern.
+**Automatik ab M41_261201** (`beelogger1/beelogger_config.php:1355-1367`): Bei **jedem** Speichern der
+Konfiguration mit einem Sommer-Sendeabstand am Tag von höchstens 15 Minuten hebt der Server eine kleinere
+ReferenzZeit auf Sendeabstand + 1 Minute an, auch wenn du den Abstand nicht geändert hast. Der Code fragt zwar
+nach den bisher gespeicherten Werten, diese sind beim Speichern aber nicht geladen (belegt am 02.12.2026:
+Speichern über `beelogger_show.php` lokal mit PHP 8.5 ausgeführt, Einzelgerät und Quad; am selben Tag auf einem
+Webserver am Quad bestätigt, Speichern ohne Änderung machte aus 11 eine 16). Bei mehr als 15 Minuten ändert sich nichts.
+Der Winter-Abstand fließt nicht ein: Auch im Winter wird angehoben, wenn der Sommer-Abstand höchstens 15 ist.
+Beim Quad gibt es die abgefragten alten Variablen `$ReferenzZeit1` bis `$ReferenzZeit6` im Paket gar nicht. Das Eingabefeld zeigt höchstens 15
+(`:2502`, `:2566`): Bei 15 Minuten Abstand rechnet die Automatik 16, angezeigt werden 15. Prüfe den Wert nach
+dem Speichern.
 
 **Die Sperre gilt auch bei Schwarmalarm.** Der Server prüft den Mindestabstand (220 s, auf community.beelogger.de von Oktober bis Februar 520 s) vor jeder Auswertung, der Bezug ist die Messzeit, nicht die Ankunftszeit (`beelogger_log.php:570-578`, geprüft gegen die Serverkopie `M41_261122_ServerSkripte`, nicht online gemessen). Ausnahmen gibt es nur für Service 99 (Arbeitsschalter, Meldung nur jünger als die letzte), Service unter 0 (Pegelmessung, 110 s) und die Testfunktion (Kalibriertemperatur 99.9, 55 s). Der Wert 99 taugt nicht als Trick für Sofort-Meldungen: Bei Service 99 entfallen für diese und die nächste Meldung die Gewichtsanmerkungen und das Durchsicht-Symbol wird gesetzt (`beelogger_log.php:736-749`). Ein Sofort-Uplink früher als 220/520 s nach dem letzten gespeicherten wird verworfen; das ist der Hintergrund von Aufgabe S5 in der [Planungsidee](planung/idee_sendeplan_schwarmalarm.md).
 
