@@ -6,7 +6,13 @@
 # Achtung: Port öffnen setzt Uno/Nano zurück.
 cd "$(dirname "$0")" || exit 1
 BP=/dev/serial/by-path/pci-0000:00:14.0-usb-0
+BI=/dev/serial/by-id
+# Reihenfolge: Einträge nach Adapter-Seriennummer (by-id) zuerst, dann nach Steckplatz.
+# Ein Gerät, das schon einer Kennung gehört, bekommt keine zweite (Platz 3 ist mehrfach belegt).
+# Anlass 01.12.2026: Dragino-Log fest auf ttyUSB2 gestartet, dort hing aber die Uhr (USB1).
+REIHE=(DRAGINO2 USB0 USB1 USB2 USB3 USB4 USB5)
 declare -A PLATZ=(
+  [DRAGINO2]=$BI/usb-FTDI_FT232R_USB_UART_A5XK3RJT-if00-port0   # Dragino LSN50 Nr. 2 (wie flash_dragino2.py)
   [USB0]=$BP:4.1.3.4.1:1.0-port0   # CH340
   [USB1]=$BP:4.1.3.4.2:1.0-port0   # CH340, Uhr
   [USB2]=$BP:4.1.3.4.4:1.0-port0   # FT232, Quad8 BlackPill
@@ -15,10 +21,13 @@ declare -A PLATZ=(
   [USB5]=$BP:3:1.0-port0           # FT232 A50285BI, Black Pill 1.5.1 (Prüfstand, beelogger09-Schlüssel); gleicher Platz wie USB4: nur einer von beiden steckt
 )
 meldung=""
-for tag in USB0 USB1 USB2 USB3 USB4 USB5; do
+declare -A BELEGT=()
+for tag in "${REIHE[@]}"; do
   p=${PLATZ[$tag]}
   if [ ! -e "$p" ]; then meldung+="$tag: nicht eingesteckt"$'\n'; continue; fi
   dev=$(readlink -f "$p")
+  if [ -n "${BELEGT[$dev]}" ]; then meldung+="$tag: $dev gehört schon ${BELEGT[$dev]}"$'\n'; continue; fi
+  BELEGT[$dev]=$tag
   r=$(PORT=$dev LOGTAG=$tag ./seriell-log.sh "$1")
   meldung+="$tag ($dev): $r"$'\n'
 done
