@@ -2,11 +2,12 @@
 
 [← Übersicht](README.md)
 
-Stand: 01.12.2026 · gilt für: Server-Skripte M.41 (Paket M41_261122) und M.40 (Paket M40_261109) ·
+Stand: 02.12.2026 · gilt für: Server-Skripte M.41 (Paket M41_261122) und M.40 (Paket M40_261109) ·
 geprüft gegen Code: `beelogger1/beelogger_log.php` und `beelogger_mobileWatch.php` (Tageswächter-Aufruf) aus
 M41_261122 am 26.11.2026; vorher M41_261110a am 19.11.2026 (Repo-Stand Commit 8c5fb97) und M40_261109, Commit
 a688002; ReferenzZeit: Mail beelogger-Team 26.11.2026. Die Beschreibung von `beelogger_cron21.php` gilt für
-M41_261201 (Code gelesen am 01.12.2026, nicht ausgeführt).
+M41_261201 (Code gelesen am 01.12.2026, nicht ausgeführt). Die Anzeigegrenze der ReferenzZeit ist gegen das
+Paket M41_261202 geprüft (Vergleich mit M41_261201 am 02.12.2026, nicht ausgeführt).
 
 Die Alarme laufen auf dem Server, nicht im Logger. Für LoRa-Logger gilt alles genauso, die Firmware weiß davon
 nichts. Eingestellt wird in der Web-Konfiguration des Loggers (`beelogger_ini.php`). Zeilennummern beziehen sich
@@ -69,9 +70,9 @@ nach den bisher gespeicherten Werten, diese sind beim Speichern aber nicht gelad
 Speichern über `beelogger_show.php` lokal mit PHP 8.5 ausgeführt, Einzelgerät und Quad; am selben Tag auf einem
 Webserver am Quad bestätigt, Speichern ohne Änderung machte aus 11 eine 16). Bei mehr als 15 Minuten ändert sich nichts.
 Der Winter-Abstand fließt nicht ein: Auch im Winter wird angehoben, wenn der Sommer-Abstand höchstens 15 ist.
-Beim Quad gibt es die abgefragten alten Variablen `$ReferenzZeit1` bis `$ReferenzZeit6` im Paket gar nicht. Das Eingabefeld zeigt höchstens 15
-(`:2502`, `:2566`): Bei 15 Minuten Abstand rechnet die Automatik 16, angezeigt werden 15. Prüfe den Wert nach
-dem Speichern.
+Beim Quad gibt es die abgefragten alten Variablen `$ReferenzZeit1` bis `$ReferenzZeit6` im Paket gar nicht. Ab M41_261202 zeigt das Eingabefeld bis
+16 (`:2502`, `:2566`). In M41_261201 endete es bei 15: Bei 15 Minuten Abstand rechnete die Automatik 16,
+angezeigt wurden 15. Prüfe den Wert nach dem Speichern.
 
 **Die Sperre gilt auch bei Schwarmalarm.** Der Server prüft den Mindestabstand (220 s, auf community.beelogger.de von Oktober bis Februar 520 s) vor jeder Auswertung, der Bezug ist die Messzeit, nicht die Ankunftszeit (`beelogger_log.php:570-578`, geprüft gegen die Serverkopie `M41_261122_ServerSkripte`, nicht online gemessen). Ausnahmen gibt es nur für Service 99 (Arbeitsschalter, Meldung nur jünger als die letzte), Service unter 0 (Pegelmessung, 110 s) und die Testfunktion (Kalibriertemperatur 99.9, 55 s). Der Wert 99 taugt nicht als Trick für Sofort-Meldungen: Bei Service 99 entfallen für diese und die nächste Meldung die Gewichtsanmerkungen und das Durchsicht-Symbol wird gesetzt (`beelogger_log.php:736-749`). Ein Sofort-Uplink früher als 220/520 s nach dem letzten gespeicherten wird verworfen; das ist der Hintergrund von Aufgabe S5 in der [Planungsidee](planung/idee_sendeplan_schwarmalarm.md).
 
