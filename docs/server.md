@@ -18,10 +18,12 @@ Logger-Ordner auf 0600 (Zeile 911), `lora_downlink.php` schreibt auf `community.
 `local_Updater.php` sind geändert, `local_install.php` und `local_CSV_Split_Archiv.php` liegen bei.
 Überblick über den Datenweg: [architektur.md](architektur.md).
 
-**Was öffentlich zu haben ist** (gemessen 19.11.2026 mit `scripts/stand-pruefen.sh server`): Die
+**Was öffentlich zu haben ist** (gemessen 04.12.2026 mit `scripts/stand-pruefen.sh server`): Die
 [Release-Seite](https://beelogger.de/webserver/webserver-skripte/webserver-skripte-release/) bietet
-`M40_261004_ServerSkripte.zip` an, die Downloads-Seite `M35_260909_ServerSkripte.zip`. M.41 ist dort
-angekündigt („Dezember 2026“), aber noch nicht zum Download. Die Pakete M40_261109, M41_261110a und M41_261122 hat das
+`M41_261202_ServerSkripte.zip` an (laut beelogger-Team online seit 03.12.2026; Download vom 04.12.2026
+byte-gleich mit dem vorab geschickten Paket M41_261202). Die Downloads-Seite bietet kein Server-Paket mehr an
+(bis 19.11.2026 `M35_260909_ServerSkripte.zip`). Die Beschreibung auf dieser Seite ist gegen M41_261122 geprüft,
+nicht gegen M41_261202. Die Pakete M40_261109, M41_261110a, M41_261122, M41_261201 und M41_261202 hat das
 beelogger-Team für die Tests vorab geschickt; M41 läuft laut beelogger-Team (Mail 17.11.2026) bereits auf
 `community.beelogger.de`. Die Version dort ist von außen nicht ablesbar (`$show_version=0` in `beelogger_show.php`).
 
