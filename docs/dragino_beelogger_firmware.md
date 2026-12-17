@@ -3,8 +3,8 @@
 [← Übersicht](README.md) · [Dragino mit Original-Firmware](dragino_lsn50.md)
 
 Stand: 17.12.2026 · gilt für: Dragino LSN50 v2 mit eigener Firmware „beelogger“ (Betriebsart `AT+MOD=10`), EU868 ·
-geprüft am Gerät (Testgerät, ein Exemplar) am 02.12. und 17.12.2026 · geprüft gegen Code: Bau-Repo `lokal/dragino-firmware/gcc-bau`
-(nicht öffentlich), Commit b795e12. Zeilen mit „ungetestet“ sind nicht am Gerät nachvollzogen.
+geprüft am Gerät (zwei Testgeräte) am 02.12. und 17.12.2026 · geprüft gegen Code: Bau-Repo `lokal/dragino-firmware/gcc-bau`
+(nicht öffentlich), Commit ba6bf30. Zeilen mit „ungetestet“ sind nicht am Gerät nachvollzogen.
 
 **Das ist ein Experiment an einem Testgerät, kein Produkt zum Nachbauen.** Die Firmware und ihre Binärdateien werden hier
 nicht veröffentlicht: Das Weitergaberecht am Dragino-Quellcode und der Flash-Weg ohne Verlust der Werksschlüssel
@@ -18,7 +18,8 @@ Die Original-Firmware liest nur eine Waage (HX711, Kanal A). Die eigene Betriebs
 - bis zu **4 Waagen** über 2 HX711 (je Kanal A und B), gemeinsamer Takt PA11, Daten PB12 und PB13,
 - einen **DS18B20** (PB3),
 - die **Akkuspannung** an PA0 und die **Solarspannung** an PA1 (Teiler vor den Eingängen),
-- einen **Arbeitsschalter** an PB14 (Durchsicht am Volk).
+- einen **Arbeitsschalter** an PB14 (Durchsicht am Volk),
+- die **aktive Zeit** des vorigen Zyklus (Feld `Service`, wie `time_on` beim STM32-beelogger).
 
 Sie ist für einen Aufbau wie beim beelogger gedacht: 18650-Akku, Solarlader, Spannungsregler statt der
 nicht aufladbaren Li-SOCl2-Zelle. Die Messung selbst: gemeinsamer Takt, je Kanal 5 Wandlungen verworfen und 10 gelesen,
@@ -43,7 +44,7 @@ Die Klemmennummern sind die des Pinbilds „LSN50 v2“ im Handbuch (siehe Hinwe
 [dragino_lsn50.md](dragino_lsn50.md#9-verdrahtung)). Ob der Teiler für PA0/PA1 am Gerät stimmt, ist ungetestet:
 am Testgerät zeigte `Akku(PA0)` 0,000 V, weil der Teiler noch nicht angeschlossen war.
 
-## Datenpaket `MOD=10` (FPort 2, 17 Byte)
+## Datenpaket `MOD=10` (FPort 2, 18 Byte)
 
 | Byte | Inhalt |
 |---|---|
@@ -53,6 +54,9 @@ am Testgerät zeigte `Akku(PA0)` 0,000 V, weil der Teiler noch nicht angeschloss
 | 6 | Status: Betriebsart − 1 in Bit 2–6, **Bit 7 = Arbeitsschalter** |
 | 7–8 | Solar (PA1) in mV |
 | 9–16 | Gewicht 1–4 als int16 in 1/100 kg (0x8000 = kein Wert) |
+| 17 | aktive Zeit des **vorigen** Zyklus in s (höchstens 255, nach Neustart 0) |
+
+Bis zum Bau am 17.12.2026 abends war das Paket 17 Byte lang (ohne Byte 17); der Formatter versteht beide Längen.
 
 Formatter für TTN (Anwendung → Payload formatters → Uplink, Custom JavaScript). Er versteht `MOD=5` und `MOD=10`
 und liefert die beelogger-Feldnamen (`TempOut`, `VBatt`, `VSolar`, `Gewicht` bis `Gewicht4`, `Service`):
@@ -77,6 +81,7 @@ function decodeUplink(input) {
     data.VBatt = ((b[4] << 8) | b[5]) / 1000;
     data.VSolar = ((b[7] << 8) | b[8]) / 1000;
     if (b[6] & 0x80) data.Service = 99;          // Arbeitsschalter
+    else if (b.length >= 18) data.Service = b[17];  // aktive Zeit des vorigen Zyklus in s
     var namen = ["Gewicht", "Gewicht2", "Gewicht3", "Gewicht4"];
     for (var i = 0; i < 4; i++) {
       var g = ((b[9 + 2 * i] << 24) >> 16) | b[10 + 2 * i];
@@ -92,9 +97,16 @@ Der Formatter gehört in die **Anwendung** (Application-Link), nicht ins einzeln
 sichern. Am 17.12.2026 hatte die Anwendung noch die Fassung ohne Bit 7: Der Arbeitsschalter hätte dann keinen
 `Service` 99 am Server ausgelöst; nach dem Tausch kam er an (Server `Quad10`, Zeile 22:07).
 
-Hinweis: Das Feld `Service` ist beim STM32-beelogger die Wachzeit in Sekunden
-([payload.md](payload.md#service-feld)). Die Dragino sendet **keine Wachzeit**, weil das 17-Byte-Format kein Feld
-dafür hat. `Service` ist hier leer, außer 99 bei Arbeitsschalter (Entscheidung offen, ob eine Wachzeit ergänzt wird).
+### Feld `Service` bei der Dragino
+
+Beim STM32-beelogger ist `Service` die Einschaltzeit in Sekunden ([payload.md](payload.md#service-feld)). Die Dragino
+liefert dafür die **aktive Zeit des vorigen Zyklus**: von `Send()` bis die LoRaMAC-Schicht frei ist (kein Senden, kein
+Empfangsfenster), ganze Sekunden, höchstens 255. Der Wert steht im **nächsten** Uplink (Byte 17); nach einem Neustart ist
+er 0. `Service = 99` bleibt dem Arbeitsschalter vorbehalten.
+
+Gemessen am 17.12.2026 (Server, Zeile = Zeitstempel des Uplinks): Gerät 2 `Quad10` 23:23 → 11 s, 23:33 → 8 s, 23:43 → 9 s;
+Gerät 1 `Quad11` 23:44 → 13 s (erster Uplink nach dem Join 23:34: 0 s). Ob die Sekunden mit dem Seriell-Log
+übereinstimmen, ist nicht Zeile für Zeile verglichen.
 
 ## AT-Befehle der Betriebsart
 
@@ -116,6 +128,9 @@ Beispiel Kalibrierung (Gerät 2, 17.12.2026): `AT+BWTARA=0` (alle leer), dann je
 unbelastete Waagen 0,00 kg. Die vier Werte blieben nach dem Flash erhalten (`AT+BWTARA=?`, 17.12. 22:00).
 Skalierung und Tara gelten nur für diese Zelle und diesen Aufbau.
 
+Die Tara-Werte sind Rohwerte des HX711 (Gerät 2: W1 27984, W2 12943, W3 21137, W4 8598). Wenn die Waage schon belastet ist,
+gibt es die Direktform `AT+BWTARA=n,rohwert` (so bei Gerät 1, siehe unten).
+
 ## Arbeitsschalter (Durchsicht am Volk)
 
 Wie beim STM32-beelogger: Schalter zwischen PB14 (Klemme 18) und GND.
@@ -127,7 +142,8 @@ Wie beim STM32-beelogger: Schalter zwischen PB14 (Klemme 18) und GND.
 3. Schalter aus **oder** `AT+BWSCHALT` Minuten abgelaufen: normaler Takt, auch wenn der Schalter an bleibt.
 
 **Die Höchstdauer ist einstellbar** (`AT+BWSCHALT`, 5–240 min, im EEPROM). Für die Durchsicht mehrerer Völker mit
-Honigräumen reichen 30 min nicht: Vorgabe der Firmware ab Bau 17.12.2026 abends ist **120 min**. `AT+INTMOD1`
+Honigräumen reichen 30 min nicht: Vorgabe der Firmware ist **120 min** (Bau b795e12, auf Gerät 2 geflasht 17.12.2026 22:25,
+danach `AT+BWSCHALT=?` „120 min, PB14 aus“). `AT+INTMOD1`
 wirkt in `MOD=10` nicht auf PB14. Dauerstrom bei geschlossenem Schalter ca. 80 µA (Pull-up, Richtwert, nicht gemessen).
 
 Abnahme am Testgerät, 17.12.2026 (Seriell-Log und Server `Quad10`, Uhrzeit MEZ):
@@ -139,7 +155,24 @@ Abnahme am Testgerät, 17.12.2026 (Seriell-Log und Server `Quad10`, Uhrzeit MEZ)
 | Sofort-Uplink | Sendung 22:07:16, Server-Zeile 22:07:00 mit Service 99 |
 | Takt ausgelassen | 22:10:11 „Uplink ausgelassen“, kein Server-Eintrag |
 | Schalter aus | 22:11:50 „Arbeitsschalter aus“ |
-| Pausenende nach Höchstdauer | **ungetestet** (Vorgabe 120 min; gebaut, noch nicht geflasht; Gerät läuft mit 120 per `AT+BWSCHALT`) |
+| Pausenende nach Höchstdauer | **ungetestet** (Vorgabe 120 min, Gerät 2 läuft damit) |
+
+## Wie die Firmware aus dem Original entstand
+
+- **Ausgangspunkt:** Dragino-Quellcode v1.8.0 (Keil-Projekt). Wir bauen ihn mit `arm-none-eabi-gcc` (Bau-Repo lokal, nicht
+  öffentlich). Zwei Fallen beim Wechsel Keil → GCC: leere Warteschleifen im DS18B20-Treiber wurden wegoptimiert (Temperatur
+  blieb leer, behoben mit Inline-Assembler), und `tiny_sscanf` schrieb 4 Byte in `uint8_t` (siehe unten).
+- **Neue Quelldatei** `beelogger.c/.h`: Messung 4 Waagen, Akku/Solar, Tara/Kalibrierung im EEPROM, Arbeitsschalter,
+  Zyklus-Zeit, Payload `MOD=10`. Kleine Eingriffe in `main.c` (Hauptschleife, Sendeablauf, Payload), `at.c`/`command.c`
+  (AT-Befehle `BW*`), `bsp.c` und `stm32l0xx_it.c` (Schalter-Interrupt).
+- **Sperren beim Bauen** (`bau.py` bricht ab): Formatprüfung `-Werror=format`, Größe der Abbilder und Vorhandensein der
+  neuen AT-Befehle und Symbole im Abbild. Jeder gefundene Fehler hat eine Sperre bekommen.
+- **Flashen** (nur mit eigenem Skript, nicht mit dem Dragino-Werkzeug): Das Skript liest die UID, sichert zuerst den ganzen
+  Flash in eine Datei, schreibt dann nur die zwei Abbilder (`fw_a` ca. 96 KB, `fw_b` ca. 12 KB), liest zurück und vergleicht.
+  Die **Werksseiten** (Schlüssel, DevEUI) bleiben unverändert. Eine gesperrte UID verhindert, dass versehentlich das falsche
+  Gerät beschrieben wird. Der ROM-Bootloader wird über den Schalter ISP auf der Platine und RESET gestartet (USB-Seriell-Adapter), Dauer ca. 9 Minuten.
+- **Nach dem Flash:** `AT+MOD=10`, `AT+BWANZ`, Tara und Kalibrierung, `ATZ` (Neu-Join). Kalibrierung und Tara bleiben bei
+  jedem weiteren Flash erhalten (EEPROM).
 
 ## Fehler, die wir in der Original-Firmware fanden
 
@@ -149,14 +182,39 @@ in 20 weiteren AT-Befehlen. Behoben durch `unsigned int`/`uint32_t` als Ziel; de
 Formatfehler wieder auftauchen. Außerdem verlor `AT+WEIGAP` nach jedem Neustart die Nachkommastelle (Ganzzahl-Division,
 `lora.c:1313`): in der eigenen Firmware behoben.
 
+## Die zwei Testgeräte (Stand 17.12.2026)
+
+| | Gerät 2 | Gerät 1 |
+|---|---|---|
+| Waagen | 4 (2 HX711: DT PB12 / PB13, Takt PA11) | 2 (1 HX711: DT PB12 = Klemme 20, Takt PA11 = Klemme 23) |
+| `AT+BWANZ` | 4 | 2 |
+| Firmware | Bau ba6bf30, geflasht 17.12. 23:00–23:05 (davor 21:51 Schalter, 22:25 Vorgabe 120 min) | Bau ba6bf30, geflasht 17.12. 23:15–23:24 |
+| Tara (roh) | W1 27984 · W2 12943 · W3 21137 · W4 8598 | W1 69254 · W2 53905 |
+| Skalierung (11,000 kg) | W1 22640,4 · W2 5527,8 · W3 22649,3 · W4 5706,9 | W1 29851,0 · W2 7460,1 |
+| Kontrolle | 10,99 bis 11,00 kg, Rest 0,00 kg | 11,00 kg, unbelastete Waage 0,00 kg |
+| Server | `Quad10` (+ `beeloggerQ10_1..4`) | `Quad11` (+ `beeloggerQ11_1..4`) |
+| Akku/Solar | Akku (PA0) 0,000 V (kein Teiler), Solar 1,47 V | Akku 0,11 V, Solar 1,45 V (kein Teiler) |
+| Besonderes | Arbeitsschalter PB14 abgenommen; neuer Li-Ion-Akku (eingesetzt 17.12.2026 gegen 20:45, Protokoll) | Arbeitsschalter: nicht abgenommen |
+
+Gerät 1 hatte vorher die Original-Firmware (`MOD=5`). Seine Zwei-Waagen-Verdrahtung entspricht der von Gerät 2 für
+W1/W2, nicht der Angabe aus einer alten Notiz (PA12/PB13).
+
+Beobachtung ohne Ursache: `AT+BWMESS` meldet an Gerät 1 bei etwa 1 von 6 Messungen „kein HX711“ für eine Waage (die nächste
+Messung ist wieder in Ordnung). `AT+BWSCHALT=?` zeigte an Gerät 1 einmal „PB14 an“ ohne angeschlossenen Schalter, danach
+„aus“ (offener Eingang, schwebt vermutlich).
+
 ## Server
 
-Am Testgerät eigener Ordner mit sechs Logger-Ordnern (Gesamtordner und je eine Waage), Webhook der TTN-Anwendung zeigt
-darauf; der Sendeabstand ist 10 min, daher `ReferenzZeitArray` 11. Mit der Original-Firmware gilt der Aufbau aus
+Je Testgerät ein eigener Ordner (`Quad10`, `Quad11`) mit vier Logger-Ordnern (je eine Waage; Gesamtwerte im
+Quad-Ordner). Die TTN-Anwendung des Geräts schickt per Webhook dorthin; der Sendeabstand ist 10 min, daher
+`ReferenzZeitArray` 11. Der Formatter hängt an der TTN-**Anwendung**, nicht am Gerät: jede der beiden Anwendungen hat
+dieselbe Fassung. Mit der Original-Firmware gilt der Aufbau aus
 [dragino_lsn50.md](dragino_lsn50.md#7-webhook-zum-beelogger-server). Einen Betrieb mit vier Waagen im Feld gibt es nicht.
 
 ## Offen
 
-- Pausenende des Arbeitsschalters nach 120 min ungetestet.
-- Teiler für Akku (PA0) und Solar (PA1) nicht angeschlossen, Anzeige 0,000 V.
-- Ruhestrom, Betrieb mit Solar, Wachzeit im `Service`-Feld, Flash-Weg für Dritte, Weitergaberecht: nicht geklärt.
+- Pausenende des Arbeitsschalters nach 120 min ungetestet; an Gerät 1 nicht abgenommen.
+- Teiler für Akku (PA0) und Solar (PA1) nicht angeschlossen, Anzeige 0,000 V bzw. 0,11 V.
+- Aktive Zeit (`Service`) nur mit wenigen Uplinks gemessen, nicht gegen das Seriell-Log ausgezählt.
+- „kein HX711“-Aussetzer an Gerät 1: Ursache offen.
+- Ruhestrom, Betrieb mit Solar, Flash-Weg für Dritte, Weitergaberecht: nicht geklärt.
