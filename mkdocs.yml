@@ -54,6 +54,7 @@ nav:
       - Server: server.md
       - Server-Alarme: server_alarme.md
       - Dragino LSN50 v2: dragino_lsn50.md
+      - Dragino mit eigener Firmware: dragino_beelogger_firmware.md
   - Wie es funktioniert:
       - Hardware: hardware.md
       - Black Pill und Blue Pill: boards_blackpill_bluepill.md

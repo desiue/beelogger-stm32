@@ -1,0 +1,162 @@
+# Dragino LSN50 v2 mit eigener Firmware: 4 Waagen, Akku, Solar, Arbeitsschalter
+
+[← Übersicht](README.md) · [Dragino mit Original-Firmware](dragino_lsn50.md)
+
+Stand: 17.12.2026 · gilt für: Dragino LSN50 v2 mit eigener Firmware „beelogger“ (Betriebsart `AT+MOD=10`), EU868 ·
+geprüft am Gerät (Testgerät, ein Exemplar) am 02.12. und 17.12.2026 · geprüft gegen Code: Bau-Repo `lokal/dragino-firmware/gcc-bau`
+(nicht öffentlich), Commit b795e12. Zeilen mit „ungetestet“ sind nicht am Gerät nachvollzogen.
+
+**Das ist ein Experiment an einem Testgerät, kein Produkt zum Nachbauen.** Die Firmware und ihre Binärdateien werden hier
+nicht veröffentlicht: Das Weitergaberecht am Dragino-Quellcode und der Flash-Weg ohne Verlust der Werksschlüssel
+sind nicht geklärt. Diese Seite beschreibt Aufbau, Datenformat und Verhalten, damit Messwerte und Formatter
+nachvollziehbar sind. Mit der Original-Firmware (eine Waage) siehe [dragino_lsn50.md](dragino_lsn50.md).
+
+## Was die Firmware anders macht
+
+Die Original-Firmware liest nur eine Waage (HX711, Kanal A). Die eigene Betriebsart `MOD=10` liest:
+
+- bis zu **4 Waagen** über 2 HX711 (je Kanal A und B), gemeinsamer Takt PA11, Daten PB12 und PB13,
+- einen **DS18B20** (PB3),
+- die **Akkuspannung** an PA0 und die **Solarspannung** an PA1 (Teiler vor den Eingängen),
+- einen **Arbeitsschalter** an PB14 (Durchsicht am Volk).
+
+Sie ist für einen Aufbau wie beim beelogger gedacht: 18650-Akku, Solarlader, Spannungsregler statt der
+nicht aufladbaren Li-SOCl2-Zelle. Die Messung selbst: gemeinsamer Takt, je Kanal 5 Wandlungen verworfen und 10 gelesen,
+sortiert, Mittel aus den mittleren 8; ein fehlender HX711 fällt heraus, Zeitgrenze 1 s je Wandlung.
+
+## Verdrahtung
+
+![Verdrahtung Dragino LSN50 v2 mit 2 HX711, 4 Waagen, DS18B20 und Arbeitsschalter](dragino/verdrahtung_4waagen.png)
+
+| Signal | Anschluss | Klemme |
+|---|---|---|
+| HX711 Nr. 1 Daten (Waage 1 = A, Waage 2 = B) | PB12 | 20 |
+| HX711 Nr. 2 Daten (Waage 3 = A, Waage 4 = B) | PB13 | 21 |
+| beide HX711 Takt | PA11 | 23 |
+| DS18B20 Daten | PB3 | 8 |
+| Akku (Teiler 1:2) | PA0 | 2 |
+| Solar (Teiler 1:3) | PA1 | 3 |
+| Arbeitsschalter nach GND (kein Widerstand nötig) | PB14 | 18 |
+| HX711 Versorgung 5 V, Masse | +5V / GND | 14 / 15 |
+
+Die Klemmennummern sind die des Pinbilds „LSN50 v2“ im Handbuch (siehe Hinweis zum Abzählen in
+[dragino_lsn50.md](dragino_lsn50.md#9-verdrahtung)). Ob der Teiler für PA0/PA1 am Gerät stimmt, ist ungetestet:
+am Testgerät zeigte `Akku(PA0)` 0,000 V, weil der Teiler noch nicht angeschlossen war.
+
+## Datenpaket `MOD=10` (FPort 2, 17 Byte)
+
+| Byte | Inhalt |
+|---|---|
+| 0–1 | Versorgung VDD in mV (wird nicht weitergegeben) |
+| 2–3 | DS18B20 in 1/10 °C, mit Vorzeichen (0x7FFF = kein Fühler) |
+| 4–5 | Akku (PA0) in mV |
+| 6 | Status: Betriebsart − 1 in Bit 2–6, **Bit 7 = Arbeitsschalter** |
+| 7–8 | Solar (PA1) in mV |
+| 9–16 | Gewicht 1–4 als int16 in 1/100 kg (0x8000 = kein Wert) |
+
+Formatter für TTN (Anwendung → Payload formatters → Uplink, Custom JavaScript). Er versteht `MOD=5` und `MOD=10`
+und liefert die beelogger-Feldnamen (`TempOut`, `VBatt`, `VSolar`, `Gewicht` bis `Gewicht4`, `Service`):
+
+```javascript
+function decodeUplink(input) {
+  var b = input.bytes;
+  if (input.fPort !== 2 || b.length < 7) {
+    return { data: {}, warnings: ["kein Messwert-Uplink (FPort " + input.fPort + ", " + b.length + " Byte)"] };
+  }
+  var mode = ((b[6] & 0x7C) >> 2) + 1;
+  var data = {};
+  var t = ((b[2] << 24) >> 16) | b[3];           // vorzeichenbehaftet
+  if (t !== 0x7FFF && t >= -550 && t <= 1250) data.TempOut = t / 10;
+
+  if (mode === 5 && b.length >= 11) {            // Original-Firmware, 1 Waage
+    data.VBatt = ((b[0] << 8) | b[1]) / 1000;
+    data.Gewicht = ((b[9] << 24) | (b[10] << 16) | (b[7] << 8) | b[8]) / 1000;
+    return { data: data };
+  }
+  if (mode === 10 && b.length >= 17) {           // eigene Firmware, 4 Waagen
+    data.VBatt = ((b[4] << 8) | b[5]) / 1000;
+    data.VSolar = ((b[7] << 8) | b[8]) / 1000;
+    if (b[6] & 0x80) data.Service = 99;          // Arbeitsschalter
+    var namen = ["Gewicht", "Gewicht2", "Gewicht3", "Gewicht4"];
+    for (var i = 0; i < 4; i++) {
+      var g = ((b[9 + 2 * i] << 24) >> 16) | b[10 + 2 * i];
+      if (g !== -32768) data[namen[i]] = g / 100;
+    }
+    return { data: data };
+  }
+  return { data: {}, warnings: ["Betriebsart " + mode + " / " + b.length + " Byte nicht vorgesehen"] };
+}
+```
+
+Der Formatter gehört in die **Anwendung** (Application-Link), nicht ins einzelne Gerät. Beim Tausch zuerst den alten
+sichern. Am 17.12.2026 hatte die Anwendung noch die Fassung ohne Bit 7: Der Arbeitsschalter hätte dann keinen
+`Service` 99 am Server ausgelöst; nach dem Tausch kam er an (Server `Quad10`, Zeile 22:07).
+
+Hinweis: Das Feld `Service` ist beim STM32-beelogger die Wachzeit in Sekunden
+([payload.md](payload.md#service-feld)). Die Dragino sendet **keine Wachzeit**, weil das 17-Byte-Format kein Feld
+dafür hat. `Service` ist hier leer, außer 99 bei Arbeitsschalter (Entscheidung offen, ob eine Wachzeit ergänzt wird).
+
+## AT-Befehle der Betriebsart
+
+Terminal wie in [dragino_lsn50.md](dragino_lsn50.md) (9600 Baud, CR+LF). Nach `AT+MOD=10` mit `ATZ` neu starten.
+
+| Befehl | Wirkung |
+|---|---|
+| `AT+MOD=10` | Betriebsart beelogger (1–10 erlaubt) |
+| `AT+BWANZ=1..4` | Zahl der Waagen |
+| `AT+BWTARA=n` | Tara der Waage n (0 = alle), bei **leerer** Waage |
+| `AT+BWKAL=n,gramm` | Kalibrieren mit aufgelegtem Prüfgewicht (Gramm) |
+| `AT+BWSKAL=n,wert` | Skalierung (Rohwert je kg) direkt setzen |
+| `AT+BWTEIL=akku,solar` | Teilerfaktoren für PA0/PA1 (Vorgabe 2,0 / 3,0) |
+| `AT+BWMESS` | alle Waagen, Akku und Solar einmal messen und anzeigen |
+| `AT+BWSCHALT=min` | Höchstdauer der Pause beim Arbeitsschalter, 5–240 min; `=?` liest zurück |
+
+Beispiel Kalibrierung (Gerät 2, 17.12.2026): `AT+BWTARA=0` (alle leer), dann je Waage 11,000 kg auflegen und
+`AT+BWKAL=n,11000`. Ergebnis Skalierung W1 22640,4 · W2 5527,8 · W3 22649,3 · W4 5706,9; Kontrolle 10,99 bis 11,00 kg,
+unbelastete Waagen 0,00 kg. Die vier Werte blieben nach dem Flash erhalten (`AT+BWTARA=?`, 17.12. 22:00).
+Skalierung und Tara gelten nur für diese Zelle und diesen Aufbau.
+
+## Arbeitsschalter (Durchsicht am Volk)
+
+Wie beim STM32-beelogger: Schalter zwischen PB14 (Klemme 18) und GND.
+
+1. Schalter an (2 s entprellt): LED PA8 blinkt 4 × kurz, sofort ein Uplink mit Status-Bit 7, der Formatter macht
+   daraus `Service = 99`. Der Server speichert dann sofort und unterdrückt den Schwarmalarm
+   ([payload.md](payload.md#service-feld)).
+2. Solange der Schalter an ist, lässt die Firmware die regelmäßigen Uplinks aus (Seriell: „Uplink ausgelassen“).
+3. Schalter aus **oder** `AT+BWSCHALT` Minuten abgelaufen: normaler Takt, auch wenn der Schalter an bleibt.
+
+**Die Höchstdauer ist einstellbar** (`AT+BWSCHALT`, 5–240 min, im EEPROM). Für die Durchsicht mehrerer Völker mit
+Honigräumen reichen 30 min nicht: Vorgabe der Firmware ab Bau 17.12.2026 abends ist **120 min**. `AT+INTMOD1`
+wirkt in `MOD=10` nicht auf PB14. Dauerstrom bei geschlossenem Schalter ca. 80 µA (Pull-up, Richtwert, nicht gemessen).
+
+Abnahme am Testgerät, 17.12.2026 (Seriell-Log und Server `Quad10`, Uhrzeit MEZ):
+
+| Prüfpunkt | Messung |
+|---|---|
+| Schalter offen: Pegel | `AT+BWSCHALT=?` „PB14 aus“ (keine Pull-down-Widerstände auf der Platine) |
+| Schalter an | 22:07:13 „Arbeitsschalter an“, LED blinkte |
+| Sofort-Uplink | Sendung 22:07:16, Server-Zeile 22:07:00 mit Service 99 |
+| Takt ausgelassen | 22:10:11 „Uplink ausgelassen“, kein Server-Eintrag |
+| Schalter aus | 22:11:50 „Arbeitsschalter aus“ |
+| Pausenende nach Höchstdauer | **ungetestet** (Vorgabe 120 min; gebaut, noch nicht geflasht; Gerät läuft mit 120 per `AT+BWSCHALT`) |
+
+## Fehler, die wir in der Original-Firmware fanden
+
+Beim Bau mit `arm-none-eabi-gcc` stürzte `AT+MOD=10` ab (Neustart nach ca. 13–25 s). Ursache: `tiny_sscanf` mit `%d` schrieb
+4 Byte in `uint8_t`-Variablen auf ungerader Stack-Adresse, auf dem Cortex-M0+ ein HardFault. Der gleiche Fehler steckt
+in 20 weiteren AT-Befehlen. Behoben durch `unsigned int`/`uint32_t` als Ziel; der Bau bricht jetzt ab, wenn solche
+Formatfehler wieder auftauchen. Außerdem verlor `AT+WEIGAP` nach jedem Neustart die Nachkommastelle (Ganzzahl-Division,
+`lora.c:1313`): in der eigenen Firmware behoben.
+
+## Server
+
+Am Testgerät eigener Ordner mit sechs Logger-Ordnern (Gesamtordner und je eine Waage), Webhook der TTN-Anwendung zeigt
+darauf; der Sendeabstand ist 10 min, daher `ReferenzZeitArray` 11. Mit der Original-Firmware gilt der Aufbau aus
+[dragino_lsn50.md](dragino_lsn50.md#7-webhook-zum-beelogger-server). Einen Betrieb mit vier Waagen im Feld gibt es nicht.
+
+## Offen
+
+- Pausenende des Arbeitsschalters nach 120 min ungetestet.
+- Teiler für Akku (PA0) und Solar (PA1) nicht angeschlossen, Anzeige 0,000 V.
+- Ruhestrom, Betrieb mit Solar, Wachzeit im `Service`-Feld, Flash-Weg für Dritte, Weitergaberecht: nicht geklärt.
