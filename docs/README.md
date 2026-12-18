@@ -55,7 +55,7 @@ Alle Seiten nach Themen. Wer neu ist: oben anfangen.
 
 ## Was ist anders als beim Original
 
-- **Maximal kompatibel zum Original:** Messablauf, Waagenzahl, Payload-Format und beelogger-Server bleiben wie beim Original 260705. Neu sind nur Downlinks (ABP und OTAA) und Fehlerkorrekturen. Weitergehende Ideen (mehr Waagen, andere Payload, eigener Sendeplan) kommen nicht in `main`, sondern in einen eigenen Branch mit eigenem Server ([Idee](planung/idee_sendeplan_schwarmalarm.md), [Payload](planung/vorschlag_payload_erweiterung.md)).
+- **Maximal kompatibel zum Original:** Messablauf, Waagenzahl, Payload-Format und beelogger-Server bleiben wie beim Original 260705. Neu sind Downlinks (ABP und OTAA), Fehlerkorrekturen und beim Black Pill (F4) ein Sendeplan per Downlink FPort 12 (seit 261119, in `main` seit 20.11.2026, Merge 36c6ca4; ohne gesendeten Plan gilt der Original-Ablauf, [Fern-Einstellungen](fern_einstellungen.md)). Weitergehende Ideen (mehr Waagen, andere Payload) kommen nicht in `main`, sondern in einen eigenen Branch mit eigenem Server ([Idee](planung/idee_sendeplan_schwarmalarm.md), [Payload](planung/vorschlag_payload_erweiterung.md)).
 - **Sendeintervall aus der Ferne** per TTN-Downlink (FPort 10, 5–180 min), mit ABP und OTAA.
 - **Uhrzeit und Intervall vom Server** wie bei WLAN-Loggern: Serverquittung per Downlink FPort 11 und `server/lora_downlink.php`.
 - **OTAA** für neue Geräte, ABP für vorhandene Feldgeräte – eine Codebasis, umschaltbar per `#define LORA_OTAA`.

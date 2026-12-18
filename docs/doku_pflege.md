@@ -64,7 +64,7 @@ flowchart LR
 ## Automatische Prüfung
 
 `python3 scripts/doku-check.py` liest wichtige Werte aus dem Code (`VMinimum`, `VAlternativ`,
-Akku-Sparintervall, Uplink-FPort, Grenzen der Downlink-Intervalle, Zählergrenzen, Nachtzeiten) und meldet
+Akku-Sparintervall, Uplink-FPort, Grenzen der Downlink-Intervalle, Zählergrenzen, Nachtzeiten, Firmware-Kennung `l_ID`) und meldet
 jede Stelle in `README.md` und `docs/*.md`, an der derselbe Begriff mit einer anderen Zahl steht:
 
 ```
@@ -75,3 +75,8 @@ ok VMinimum = 3.75
 Vor jedem Commit an der Doku laufen lassen. Neue Werte als Zeile in `PRUEFUNGEN` ergänzen.
 Die Server-Abstände (200/110/55 s) stehen in fremdem Code außerhalb des Repos und werden nicht geprüft.
 `docs/planung/` bleibt außen vor, weil die Dateien dort ältere Stände beschreiben.
+
+Seit 18.12.2026 meldet das Skript außerdem Absätze und Tabellenzeilen, die ein Thema „nicht in `main`“, „nicht gebaut“
+oder „nicht vorgesehen“ nennen, obwohl der Code es enthält (Liste `ERLEDIGT`, z. B. Sendeplan über `s6_sofort()` in
+`src/STM32_sendeplan.ino`). Anlass: Der Sendeplan war seit 20.11.2026 in `main`, drei Seiten sagten bis 18.12.2026
+noch das Gegenteil. Sätze, die zu Recht verneinen, kommen in `ERLEDIGT_OK`.

@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 10.11.2026 · gilt für: STM32 261107 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026)
+Stand: 10.11.2026 · gilt für: STM32 261107 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 Diese Seite erklärt das Protokoll so weit, wie man es für Fehlersuche, eigene Netzwerkserver oder eine
 eigene Firmware braucht. Für den normalen Betrieb mit TTN reicht [ttn_einrichten.md](ttn_einrichten.md).
@@ -35,7 +35,7 @@ eigene Firmware braucht. Für den normalen Betrieb mit TTN reicht [ttn_einrichte
 
 Ein Frame ist also **Payload + 13 Byte** (ohne FOpts). Beispiel: 18 Byte Payload → 31 Byte auf dem Funk.
 
-Downlinks an den Logger: FPort 10 (Fern-Intervall) und FPort 11 (Serverquittung), Format in [payload.md](payload.md#übersicht-der-ports).
+Downlinks an den Logger: FPort 10 (Fern-Intervall), FPort 11 (Serverquittung) und FPort 12 (Sendeplan, nur Black Pill F4, ab 261119), Format in [payload.md](payload.md#übersicht-der-ports) und [fern_einstellungen.md](fern_einstellungen.md).
 
 ## Verschlüsselung und MIC
 

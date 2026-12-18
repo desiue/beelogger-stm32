@@ -35,8 +35,8 @@ flowchart LR
 
 ## Kurz gesagt
 
-- Kompatibel zum Original 260705: Messablauf, Waagenzahl, Payload und beelogger-Server bleiben gleich.
-- Neu: Sendeintervall per Downlink, OTAA neben ABP, Fehlerkorrekturen; BluePill und BlackPill.
+- Kompatibel zum Original 260705: Messablauf (ohne Sendeplan), Waagenzahl, Payload und beelogger-Server bleiben gleich.
+- Neu: Sendeintervall per Downlink, Sendeplan per Downlink FPort 12 (nur Black Pill, ab 261119, [Fern-Einstellungen](docs/fern_einstellungen.md)), OTAA neben ABP, Fehlerkorrekturen; BluePill und BlackPill.
 - Keine Schlüssel im Repo, nur Vorlagen `*.example` ([Schlüssel](docs/README.md#schlüssel)).
 
 ## Lizenz

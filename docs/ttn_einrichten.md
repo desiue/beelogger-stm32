@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 08.11.2026 · gilt für: STM32 261107 (LMIC 1.5), ABP und OTAA · geprüft gegen Code: Commit 9a536c5 (`src/`, 19.11.2026)
+Stand: 08.11.2026 · gilt für: STM32 261107 (LMIC 1.5), ABP und OTAA · geprüft gegen Code: Commit 9a536c5 (`src/`, 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 Für diese Firmware (Kennung 261107 und 261119, LMIC 1.5; 261119 hat zusätzlich den Sendeplan, siehe [fern_einstellungen.md](fern_einstellungen.md)). Gilt für alle vier Varianten (BluePill F103, BlackPill F411/F401, jeweils ABP oder OTAA). Welche Variante passt: [abp_otaa.md](abp_otaa.md).
 
@@ -312,4 +312,4 @@ in jedem 10. Uplink steckt, sind es bei 5 min genau etwa 20,9 s ([lorawan.md](lo
 - Bei 5 min und SF8 wäre die Grenze überschritten, deshalb ist SF7 fest eingestellt. Mehr Payload (z. B. weitere Waagen) braucht längere Intervalle.
 - Ein Intervall-Downlink ist ein einzelner Downlink und liegt weit unter der Grenze.
 - Ein Gerät in der Downlink-Schleife bekommt dagegen bis zu 288 Downlinks am Tag, fast das 30-Fache. Deshalb die MAC-Einstellungen (Abschnitt 7) genau übernehmen.
-- Kürzere Intervalle in der Schwarmzeit und Senden nur bei Gewichtsänderung: siehe [Idee Sendeplan/Schwarmalarm](planung/idee_sendeplan_schwarmalarm.md). Für `main` nicht vorgesehen: Laut beelogger-Team ist die Schwarmlogik des Servers auf den 10-min-Takt ausgelegt (Windböen), öfter senden bringt nichts.
+- Öfter wiegen als senden und Sofort-Senden bei Gewichtssprung: beim Black Pill (F4) per Sendeplan FPort 12 (ab 261119, `s6_sofort()`, `src/STM32_sendeplan.ino:202`, [fern_einstellungen.md](fern_einstellungen.md)). Kürzere Sendeabstände bringen am Server nichts: Laut beelogger-Team ist dessen Schwarmlogik auf den 10-min-Takt ausgelegt (Windböen).

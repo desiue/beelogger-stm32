@@ -119,7 +119,7 @@ Nach Uhrzeit, Kalender oder zu festen Zeitpunkten (z. B. 7, 12 und 18 Uhr) sende
 aus FPort 11 wird trotzdem gestellt (`src/STM32_LORA.ino:772`), eine Erweiterung wäre also möglich (siehe
 [Möglichkeiten](#möglichkeiten-nicht-geplant)).
 
-**Ohne Flash-Plan** (auch F103 und `main`): Es gilt der alte Ablauf aus `Config_LORA.h`. Nacht nach Uhrzeit
+**Ohne Flash-Plan** (F103 immer, Black Pill ohne gesendeten Plan): Es gilt der alte Ablauf aus `Config_LORA.h`. Nacht nach Uhrzeit
 (`WeckIntervall_Nacht_Anfang`/`_Ende`), Winter nach Monat und Temperatur (`src/STM32_LORA_utility.ino:363-386`).
 Diese Werte sind beim Bauen fest. Aus der Ferne wirkt nur FPort 10/11; der Server rechnet dafür sein Intervall
 nach Uhrzeit, Licht oder Solarspannung (`ServerZeitSteuerung()`, siehe [server.md](server.md)).

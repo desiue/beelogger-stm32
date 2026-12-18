@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 10.11.2026 · gilt für: STM32 261107, ATmega 261107/261108 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026)
+Stand: 10.11.2026 · gilt für: STM32 261107, ATmega 261107/261108 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 ## Überblick
 
@@ -137,7 +137,10 @@ etwas, startet der Logger neu ([entwicklung.md](entwicklung.md), Änderung 8).
 
 - **Kein Zwischenspeicher.** Anders als die WLAN/LTE-Sketche puffert der LoRa-Logger keine Messwerte. Ein
   Uplink, den kein Gateway hört, ist verloren. Die Lücke sieht man auf dem Server.
-- **Ein Uplink pro Zyklus.** Jede Messung geht sofort raus, eine Sendung ohne Messung gibt es nicht.
+- **Ein Uplink pro Zyklus (ohne Sendeplan).** Jede Messung geht sofort raus, eine Sendung ohne Messung gibt es nicht.
+  Ausnahme Black Pill (F4) mit Sendeplan per FPort 12 (ab 261119): Er kann öfter wiegen als senden; gesendet wird
+  nach dem Sendeabstand des Plans oder sofort bei einem Gewichtssprung (`s6_sofort()`, `src/STM32_sendeplan.ino:202`,
+  [fern_einstellungen.md](fern_einstellungen.md)).
 - **Zeitstempel vom Server.** Der Logger schickt keine Uhrzeit mit. Der Server stempelt beim Empfang.
 - **Zähler im Logger.** Frame-Counter, Fern-Intervall und OTAA-Session überstehen den Tiefschlaf, nicht
   aber einen Stromausfall ([speicher.md](speicher.md)).
@@ -184,8 +187,9 @@ etwas, startet der Logger neu ([entwicklung.md](entwicklung.md), Änderung 8).
 |---|---|---|---|
 | 10 | 1 Byte | Fern-Intervall in Minuten (5–180), `0` = zurück zur eigenen Logik | von Hand in der TTN-Konsole |
 | 11 | 7 Byte | FCnt-Byte, Zeit (4 Byte), Abstand (min), Intervall (min, 5–60, `0` = unverändert) | `lora_downlink.php`, nur bei Änderung oder 1× am Tag |
+| 12 | 3–51 Byte | Sendeplan-Kommandos (nur Black Pill F4, ab 261119), [fern_einstellungen.md](fern_einstellungen.md) | von Hand in der TTN-Konsole |
 
-- Die STM32-Firmware wertet beide aus.
+- Die STM32-Firmware wertet FPort 10 und 11 aus, FPort 12 nur der Black Pill. Liegt dort ein gültiger Plan im Flash, setzen FPort 10 und 11 kein Intervall; die Uhr aus FPort 11 gilt trotzdem (`src/STM32_LORA.ino:746-772`).
 - Die ATmega-Version zeigt Downlinks nur im seriellen Monitor an und wertet sie nicht aus.
 
 ## Uhr: wann sie stimmt und wann nicht

@@ -3,7 +3,7 @@
 [← Übersicht](README.md)
 
 Stand: 08.11.2026 · gilt für: STM32 261107 (Uplink identisch mit 260705 und ATmega 250326/261107) ·
-geprüft gegen Code: Commit 325d02b (danach bis 9a536c5 in `src/` nur Kommentare, geprüft 19.11.2026) (`src/STM32_LORA.ino`, `prep_payload()`, `onEvent()`;
+geprüft gegen Code: Commit 325d02b (danach bis 9a536c5 in `src/` nur Kommentare, geprüft 19.11.2026) (`src/STM32_LORA.ino`, `prep_payload()`, `onEvent()`; · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 `docs/ttn/payload_decoder_ttn.js`, `server/lora_downlink.php`)
 
 Überblick: [architektur.md](architektur.md)

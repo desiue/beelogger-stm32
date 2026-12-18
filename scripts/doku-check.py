@@ -9,6 +9,9 @@ Zweiter Teil (Belegpflicht, Projekt-Regel 19.11.2026): Absätze/Tabellenzeilen m
 Beleg: Code-Stelle (Datei:Zeile, „Z. 12“), Commit, Datum, „gemessen“, Bytes, Mail, oder „ungeprüft“.
 Fehltreffer (keine Zustandsaussage) stehen in KEIN_ZUSTAND.
 
+Dritter Teil (18.12.2026): Sätze mit „nicht in main / nicht gebaut / nicht vorgesehen“ zu einem Thema, das der Code
+enthält (Liste ERLEDIGT), sind Fehler. Zu Recht verneinende Sätze in ERLEDIGT_OK.
+
 Aufruf:  python3 scripts/doku-check.py [--locker]   (im Repo-Wurzelordner)
 Rückgabe: 0 = keine Abweichung, 1 = Abweichungen gefunden (Vorgabe streng: auch unbelegte Aussagen; mit --locker nur melden),
 2 = Wert im Code nicht gefunden.
@@ -49,7 +52,47 @@ PRUEFUNGEN = [
      r"Nacht\w*\s+\d+\s*[–-]\s*(\d+)\s*Uhr"),
     ("Downlink-Intervall Server max", "server/lora_downlink.php", r"\$iv>(\d+)\)\$iv=0",
      r"Messintervall in Minuten \(5\s*[–-]\s*(\d+)\)"),
+    ("Firmware-Kennung l_ID", "src/STM32_LORA_260705.ino", r"^long l_ID = (\d+);",
+     r"`l_ID` = \*\*(\d+)\*\*"),
 ]
+
+# Dritter Teil (Sperre 18.12.2026): Sätze, die ein Thema „nicht in main / nicht gebaut / nicht vorgesehen“ nennen,
+# obwohl der Code es enthält. Anlass: Sendeplan seit 20.11. in main, Doku sagte bis 18.12. „kommt nicht in main“.
+# (Name, Themen-Regex im Satz, Code-Datei, Regex als Beweis im Code). Fehlt die Datei (z. B. lokal/ nicht da), übersprungen.
+NEGATIV = re.compile(r"nicht in `?main|kommen? nicht in|nicht vorgesehen|nicht gebaut|nicht umgesetzt"
+                     r"|noch nicht (?:umgesetzt|eingebaut|gebaut|vorhanden|in)|nur (?:auf )?(?:dem )?Branch", re.I)
+ERLEDIGT = [
+    ("Sendeplan (FPort 12)", r"Sendeplan|FPort 12|öfter wiegen|Gewichts(?:sprung|änderung)",
+     "src/STM32_sendeplan.ino", r"bool s6_sofort\("),
+    ("Dragino zweite Waage/B-Kanal", r"zweite[rn]? (?:Waage|HX711)|B-Kanal|Kanal B|[34] Waagen|vier Waagen",
+     "lokal/dragino-firmware/gcc-bau/quelle/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/beelogger.c",
+     r"Kanal B erst ab 2 Waagen"),
+]
+# (Datei, Textstück) – Sätze, die das Thema zu Recht verneinen (z. B. Original-Firmware, Planungsstand)
+ERLEDIGT_OK = [
+    ("docs/README.md", "Weitergehende Ideen (mehr Waagen, andere Payload) kommen nicht in"),
+    ("docs/doku_pflege.md", "Seit 18.12.2026 meldet das Skript außerdem"),
+]
+
+def veraltet(dateien):
+    n = 0
+    for name, rx_thema, datei, rx_code in ERLEDIGT:
+        try:
+            if not re.search(rx_code, open(datei, encoding="utf-8", errors="replace").read(), re.M):
+                print(f"?  {name}: Beweis in {datei} nicht gefunden (Regex anpassen)")
+                continue
+        except FileNotFoundError:
+            print(f"–  {name}: {datei} fehlt, übersprungen")
+            continue
+        for d in dateien:
+            for nr, a in absaetze(open(d, encoding="utf-8").read()):
+                for s in [a]:  # ganzer Absatz bzw. Tabellenzeile: Thema und Verneinung stehen oft in Nachbarsätzen/-zellen
+                    if NEGATIV.search(s) and re.search(rx_thema, s) \
+                            and not any(d == f and t in s for f, t in ERLEDIGT_OK):
+                        print(f"✗  {d}:{nr}: „{NEGATIV.search(s).group(0)}“, aber {name} steht im Code ({datei}): {s.strip()[:110]}")
+                        n += 1
+    return n
+
 
 # Zustandsaussage: behauptet einen Test-, Lauf- oder Planungsstand
 ZUSTAND = re.compile(r"\b(getestet|erprobt|bestätigt|fertig|online|noch offen|wird (?:getestet|geprüft)|geplant"
@@ -124,6 +167,8 @@ def main():
         print(f"ok {name} = {soll}")
     print()
     unbelegt = belege(dateien)
+    print()
+    fehler += veraltet(dateien)
     print(f"\n{fehler} Abweichung(en), {fehlt} nicht gefunden, {unbelegt} unbelegte Zustandsaussage(n)")
     streng = "--locker" not in sys.argv  # Vorgabe seit 19.11.2026: unbelegte Aussagen = Fehler
     sys.exit(1 if fehler or (streng and unbelegt) else (2 if fehlt else 0))

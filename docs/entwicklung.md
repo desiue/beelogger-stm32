@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 10.11.2026 · gilt für: STM32 261107 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026)
+Stand: 10.11.2026 · gilt für: STM32 261107 · geprüft gegen Code: Commit a3ac566 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 ## Änderungen gegenüber 260705
 
@@ -17,7 +17,7 @@ Vollständig in [`aenderungen_gegen_260705.diff`](aenderungen_gegen_260705.diff)
    - Getestet auf BlackPill F411 (beelogger09) und BluePill F103 (beeloggerblue05).
 3. **Sketch-ID-Fehler behoben** (Header-Bit `TYPE_AUX2` in der Firmware, Feld `Aux3` in Decoder und Server; siehe „Gefundene Fehler“).
 4. `Config_LORA.h`: `LOGGER_NAME` je Geräteblock.
-5. **Firmware-Kennung** `l_ID` = **261119** (261107: ohne Sendeplan, 261106: ohne ADR-aus) (Form JJMMTT wie im Original, `STM32_LORA_260705.ino`). Steht in der Startzeile und geht alle 10 Uplinks an den Server. Bei jeder neuen Version auf das Datum setzen.
+5. **Firmware-Kennung** `l_ID` = **261122** im Code auf `main` (`src/STM32_LORA_260705.ino:114`, Commit a3eb246: Sendeplan + Include-Fix bb70cf4, Feld-Flash 22.11.2026); veröffentlichtes Paket bleibt 261119 (ohne Include-Fix; Release-Liste geprüft 18.12.2026). Ältere: 261107 ohne Sendeplan, 261106 ohne ADR-aus (Form JJMMTT wie im Original, `STM32_LORA_260705.ino`). Steht in der Startzeile und geht alle 10 Uplinks an den Server. Bei jeder neuen Version auf das Datum setzen.
 6. **OTAA** (`#define LORA_OTAA 1`, Werte `DEVEUI`, `APPEUI` = JoinEUI, beide LSB, `APPKEY` MSB; TTN: LoRaWAN 1.0.2, RP 1.0.2 rev B):
    - Join beim ersten Versand. Gespeichert werden nur DevAddr, NetID, AppNonce, DevNonce, Rx1-Delay und Rx2-DR, mit Version und Prüfsumme: BlackPill in RTC-Backup-Registern 10–13, BluePill in der letzten Flash-Seite laut Chip, beim F103CB 0x0801FC00 (nur bei Änderung geschrieben; liegt die Seite im Programm, wird nichts gespeichert und der Logger joint bei jedem Start). Die Session-Schlüssel rechnet der Logger nach jedem Aufwachen aus dem AppKey neu (`LMIC_restoreJoin`).
    - Neu-Join: nach Power-On-Reset (Akku ab), bei ungültigem Datum, ab FCnt 16000 und nach 3 Tagen ohne Antwort auf den täglichen LinkCheckReq (1 Downlink/Tag).
@@ -67,6 +67,7 @@ Die Kennung `l_ID` hat die Form JJMMTT. Grundlage dieses Repos ist **260705** (`
 | – | ATmega-LoRa 250326 → 261107 (ABP) und 261108, seit 19.11.2026 261119 (OTAA) | baut für Pro Mini 8/16 MHz und Nano; OTAA seit 08.11.2026 im Dauerlauf auf Uno |
 | 7/8 | Serverquittung FPort 11: Uhr und Intervall vom Server | in `main` (PR #1, 19.11.2026), auf Blue und Black getestet, Dauerlauf-Ergebnis in [fragen.md](fragen.md) |
 | 4 | Doku: Architektur, Payload, Intervalle, Server, TTN | Text fertig (08.11.2026); Bildschirmfotos folgen |
-| 5 | Weitergehende Ideen (Sendeplan, Zusatz-Uplinks, Waage 5–8, Payload) | nicht in `main` ([Idee](planung/idee_sendeplan_schwarmalarm.md), [Payload](planung/vorschlag_payload_erweiterung.md)) |
+| S6 | Sendeplan: Wiegen und Senden getrennt, Plan per FPort 12 im Flash, nur F4 (Kennung 261119) | in `main` seit 20.11.2026 (Merge 36c6ca4), Hardware-Test beelogger08 19./20.11.2026, [fern_einstellungen.md](fern_einstellungen.md) |
+| 5 | Weitergehende Ideen (Zusatz-Uplinks, Waage 5–8, Payload) | nicht in `main` ([Idee](planung/idee_sendeplan_schwarmalarm.md), [Payload](planung/vorschlag_payload_erweiterung.md)) |
 
 Einzelheiten, Entscheidungen und Verlauf: [`planung/planung_otaa_downlink.md`](planung/planung_otaa_downlink.md).

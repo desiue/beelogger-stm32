@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 09.11.2026, Abschnitt „ABP nach Stromverlust“ 21.11.2026 (Ursache gemessen 19:29 MEZ) · gilt für: STM32 261107 (Stromverlust-Messung: 261119 und 261119 mit Include-Fix) · geprüft gegen Code: Commit 80673f1 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026)
+Stand: 09.11.2026, Abschnitt „ABP nach Stromverlust“ 21.11.2026 (Ursache gemessen 19:29 MEZ) · gilt für: STM32 261107 (Stromverlust-Messung: 261119 und 261119 mit Include-Fix) · geprüft gegen Code: Commit 80673f1 (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 
 ```mermaid

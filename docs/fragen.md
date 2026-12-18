@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 09.11.2026 · gilt für: STM32 261107, Rückkanal FPort 11 · geprüft gegen Code: Commit 863302f (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026)
+Stand: 09.11.2026 · gilt für: STM32 261107, Rückkanal FPort 11 · geprüft gegen Code: Commit 863302f (danach bis 9a536c5 in `src/` nur Kommentare und Solar-Vorgabe in `Config_LORA.h.example`, geprüft 19.11.2026) · Code-Änderungen danach (Sendeplan d3b1d87/03b4724/f2d7d3a, Include-Fix bb70cf4, BME280-Filter e5c87d0, `l_ID` 261122 a3eb246): Durchsicht 18.12.2026 nach Stichwörtern, Widersprüche berichtigt, nicht Zeile für Zeile neu geprüft
 
 Fragen, die beim Austausch mit dem beelogger-Team und anderen Nutzern aufkamen. Die Antworten sind kurz,
 die Links führen zu den Einzelheiten.

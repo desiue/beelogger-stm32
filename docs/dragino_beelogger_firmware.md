@@ -217,4 +217,6 @@ dieselbe Fassung. Mit der Original-Firmware gilt der Aufbau aus
 - Teiler für Akku (PA0) und Solar (PA1) nicht angeschlossen, Anzeige 0,000 V bzw. 0,11 V.
 - Aktive Zeit (`Service`) nur mit wenigen Uplinks gemessen, nicht gegen das Seriell-Log ausgezählt.
 - „kein HX711“-Aussetzer an Gerät 1: Ursache offen.
+- Gerät 2: Waage 2 fehlte im Uplink 17.12.2026 23:53 (Server `Quad10`, Feld leer), ab 00:03 wieder da; Ursache offen
+  (kein Seriell-Log, TTN-Speicher erst ab 18.12.2026 00:13 aktiv).
 - Ruhestrom, Betrieb mit Solar, Flash-Weg für Dritte, Weitergaberecht: nicht geklärt.
