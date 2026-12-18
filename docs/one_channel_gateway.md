@@ -22,7 +22,7 @@ Bauen geprüft am 18.12.2026 mit PlatformIO Core 6.2.1. Die neu gebauten Stände
 | Dateisystem | LittleFS | SPIFFS |
 | Arduino-Core (PlatformIO) | 2.7.4 (`espressif8266@2.6.3`) | 2.6.3 (`espressif8266@2.4.0`), ohne OTA |
 | Serielle Ausgabe | 9600 Baud, im Code fast alles auskommentiert | 115200 Baud, ausführlich beim Start |
-| Änderungen gegenüber Upstream | ein Kommentar | `configGway.h`, `configNode.h` |
+| Änderungen gegenüber Upstream | ein Kommentar | `configGway.h`, `configNode.h`, Frequenz-Fix `_txRx.ino` |
 
 ## Verdrahtung
 
@@ -151,6 +151,11 @@ Codesegment 355 704 statt 355 488 Byte, gleich großer Bootloader (Vergleich mit
 Mit Core 3.1.2 bricht der Bau ab (`_utils.ino:474`), mit 2.5.x ebenfalls. Soll über WLAN aktualisiert werden
 (OTA), die Zeile `build_flags` entfernen (baut, am Gerät ungetestet).
 
+**Frequenz-Fix:** Upstream rechnet die Empfangsfrequenz über `float` in MHz um und meldet 868.099975 statt 868.1.
+TTN findet dazu keinen Kanal und verwirft jedes Paket dieses Gateways (`ns.up.join.drop`, „uplink channel not found“;
+TTN-Ereignisse 18.12.2026 23:20 MEZ). Das Gateway steht dann in der Console als verbunden mit Uplinks, erscheint aber
+in keinem `rx_metadata`. Fix: `_txRx.ino:657` formatiert die Frequenz ganzzahlig.
+
 ### Einstellungen vor dem Bau
 
 `things4u/src/configNode.h`:
@@ -196,4 +201,5 @@ Die Seite gehört deshalb nicht ins offene Internet.
 | things4u: kein WLAN | seriell mit 115200 Baud: welche SSID wird probiert? Eintrag in `wpa[]` |
 | pulsartronic: seriell stumm | normal (Ausgaben auskommentiert); Web-Oberfläche und TTN ansehen |
 | TTN „connected“, aber keine Uplinks | Frequenz und SF passen zum Sender? Pinbelegung? |
+| TTN zählt Uplinks, Gateway fehlt aber in `rx_metadata` | Frequenz im Paket nicht exakt (things4u ohne Frequenz-Fix: 868.099975) |
 | Uhr um Stunden daneben | Zeitzone (`NTP_TIMEZONES` bzw. `ntp.json`) |

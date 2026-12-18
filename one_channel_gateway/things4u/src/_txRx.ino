@@ -654,7 +654,7 @@ int buildPacket(uint8_t *buff_up, struct LoraUp *LoraUp, bool internal)
 #else 
 // _JSONENCODE undefined, this is default
 // ---------------------------------------
-	ftoa((double)freqs[gwayConfig.ch].upFreq / 1000000, cfreq, 6);		// XXX This can be done better
+	snprintf(cfreq, sizeof(cfreq), "%lu.%06lu", (unsigned long)(freqs[gwayConfig.ch].upFreq / 1000000), (unsigned long)(freqs[gwayConfig.ch].upFreq % 1000000));	// ganzzahlig: ftoa(float) ergab 868.099975 -> TTN uplink_channel_not_found
 	if ((LoraUp->sf<6) || (LoraUp->sf>12)) { 							// Lora datarate & bandwidth SF6-SF12, 16-19 useful chars */
 		LoraUp->sf=7;
 	}			
