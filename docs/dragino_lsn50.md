@@ -6,6 +6,10 @@ Stand: 01.12.2026 · gilt für: Dragino LSN50 v2, Image v1.8.0, EU868 · geprüf
 (Anmeldung, Uplink, Formatter, Webhook, Kalibrierung, `AT+TDC`). Abschnitte oder Zeilen mit „ungetestet“
 sind nicht am Gerät nachvollzogen. Keine beelogger-STM32-Firmware: hier läuft die Original-Firmware von Dragino.
 
+**Hinweis (18.12.2026):** Beide Testgeräte laufen seit dem 17.12.2026 nicht mehr mit der Original-Firmware, sondern mit
+unserer eigenen Firmware (`MOD=10`, bis 4 Waagen, Akku, Solar, Arbeitsschalter): siehe
+[Dragino mit eigener Firmware](dragino_beelogger_firmware.md). Diese Seite beschreibt weiter die Original-Firmware v1.8.0.
+
 Der Dragino LSN50 v2 ist ein käuflicher, batteriebetriebener LoRaWAN-Sensorknoten. Im Modus `MOD=5` liest er
 eine Waage (HX711), einen Temperaturfühler (DS18B20) und seine Batteriespannung und sendet die Werte über
 The Things Network (TTN). Mit dem passenden Payload-Formatter versteht ein beelogger-Server die Daten.
@@ -168,7 +172,8 @@ Getestet am 30.11.2026 mit einer Kopie des Ordners `beelogger1`: erster Datensat
 ## Wie viele Waagen und Sensoren?
 
 Laut Handbuch und Hersteller-Decoder liefert `MOD=5` **eine** Waage (ein HX711), **einen** DS18B20 (PB3),
-einen ADC-Wert und die Batteriespannung. Mehrere Waagen sieht die Original-Firmware nicht vor.
+einen ADC-Wert und die Batteriespannung. Mehrere Waagen sieht die Original-Firmware nicht vor; mit eigener Firmware gehen bis zu 4
+([Dragino mit eigener Firmware](dragino_beelogger_firmware.md)).
 Drei DS18B20 gibt es nur in `MOD=4`/`MOD=9`, dann ohne Waage.
 
 ## 8. Waage nullen und kalibrieren
@@ -247,7 +252,7 @@ Einstellungen zurückzulesen (`AT+CFG`).
 
 ## 9. Verdrahtung
 
-Unser Aufbau: Wägezelle Bosche H40A-C3-0150 (150 kg, 2,0 mV/V), HX711-Modul „XFW-HX711“, DS18B20.
+Unser Aufbau mit der Original-Firmware (bis 17.12.2026): Wägezelle Bosche H40A-C3-0150 (150 kg, 2,0 mV/V), HX711-Modul „XFW-HX711“, DS18B20.
 
 Wägezelle an HX711 (Eingang A, B bleibt frei):
 
@@ -341,8 +346,10 @@ danach prüfen.
 Der HX711 hat zwei Eingänge: A (Verstärkung 128 oder 64) und B (Verstärkung 32). Er misst immer nur einen davon,
 die Auswahl erfolgt durch die Zahl der Taktimpulse. Der Hersteller-Quellcode (`weight.c`) taktet 25 Impulse,
 liest also **nur Kanal A**. Mit der Original-Firmware ist eine zweite Waage an B+/B− nicht nutzbar. Mit eigener
-Firmware wäre es möglich (nicht gebaut): B liefert wegen der kleineren Verstärkung ein Viertel des Signals,
-braucht eigene Tara und eigenen Faktor, und das HX711-Modul muss B+/B− herausführen.
+Firmware geht es: B liefert wegen der kleineren Verstärkung ein Viertel des Signals,
+braucht eigene Tara und eigenen Faktor, und das HX711-Modul muss B+/B− herausführen. Gebaut und am 17.12.2026
+am Gerät gemessen: Gerät 1 liest zwei Waagen an einem HX711 (A und B), Gerät 2 vier Waagen an zwei HX711
+([Dragino mit eigener Firmware](dragino_beelogger_firmware.md), Abschnitt „Die zwei Testgeräte“).
 
 ## Quellen
 
