@@ -1,0 +1,199 @@
+# One-Channel-Gateway mit ESP8266 und RFM95: zwei Firmwares
+
+[← Übersicht](README.md)
+
+Stand: 18.12.2026 · gilt für: ESP8266 (4 MB Flash) mit RFM95, EU868 · Quellen: [`one_channel_gateway/`](../one_channel_gateway/) ·
+Bauen geprüft am 18.12.2026 mit PlatformIO Core 6.2.1. Die neu gebauten Stände sind ungetestet auf einem Gerät
+(es wurde noch nichts geflasht).
+
+!!! warning "Nur ein Kanal"
+    Diese Gateways hören auf **einer** Frequenz und **einem** Spreading Factor. Sie sind keine vollwertigen
+    LoRaWAN-Gateways. Uplinks auf anderen Kanälen gehen verloren, Downlinks (OTAA-Join, Quittungen) sind unsicher
+    (ungeprüft an diesen beiden Geräten). Die beelogger-Firmware dazu passend einstellen (ein Kanal, SF7).
+
+## Welche Firmware ist das?
+
+| | pulsartronic „LoRaWAN Gateway SC“ | things4u „ESP-1ch-Gateway“ 6.2.8 |
+|---|---|---|
+| Upstream | [pulsartronic/LoRaWANGatewaySC](https://github.com/pulsartronic/LoRaWANGatewaySC), Commit 8de0356 | [things4u/ESP-1ch-Gateway](https://github.com/things4u/ESP-1ch-Gateway), Commit 3b02352 |
+| Lizenz | GPL v3 (`pulsartronic/LICENSE`) | MIT (`things4u/LICENSE`) |
+| Einstellen | Web-Oberfläche mit Login | `configGway.h` / `configNode.h` vor dem Bau, einiges über die Web-Seite |
+| WLAN | über die Web-Oberfläche, bleibt im Dateisystem | fest eingebaut (`wpa[]` in `configNode.h`) |
+| Dateisystem | LittleFS | SPIFFS |
+| Arduino-Core (PlatformIO) | 2.7.4 (`espressif8266@2.6.3`) | 2.6.3 (`espressif8266@2.4.0`), ohne OTA |
+| Serielle Ausgabe | 9600 Baud, im Code fast alles auskommentiert | 115200 Baud, ausführlich beim Start |
+| Änderungen gegenüber Upstream | ein Kommentar | `configGway.h`, `configNode.h` |
+
+## Verdrahtung
+
+Beide Testgeräte sind **Wemos D1 mini** (ESP8266) mit RFM95. Die beiden Firmwares erwarten **verschiedene Pins**. Sie lassen sich nicht ohne Anpassung tauschen.
+
+| RFM95 | pulsartronic | things4u (`_PIN_OUT 2`, „ComResult“) |
+|---|---|---|
+| MISO | GPIO12 (D6) | GPIO12 (D6) |
+| MOSI | GPIO13 (D7) | GPIO13 (D7) |
+| SCK | GPIO14 (D5) | GPIO14 (D5) |
+| NSS / SS | **GPIO16 (D0)** | **GPIO15 (D8)** |
+| RESET | GPIO15 (D8) | nicht benutzt |
+| DIO0 | GPIO4 (D2) | GPIO5 (D1) |
+| DIO1 | nicht benutzt | GPIO4 (D2) |
+| 3,3 V / GND | 3,3 V / GND | 3,3 V / GND |
+
+Belege: `pulsartronic/libraries/RFM/RFM.h:21`, `things4u/src/loraModem.h:216`. Die Werte von pulsartronic lassen sich in der
+Web-Oberfläche ändern, die von things4u nur im Quelltext.
+
+Anleitungen der Autoren mit Aufbau (verlinkt, nicht mit dem Code abgeglichen):
+[pulsartronic auf Hackster](https://www.hackster.io/pulsartronic/lorawan-gateway-esp8266-rfm95-arduino-4914a8),
+[things4u Hardware Guide](https://things4u.github.io). Maßgeblich ist die Tabelle aus dem Code.
+
+An beiden Testgeräten wurde am 18.12.2026 ein Elko 220 µF zwischen 3,3 V und GND gelötet. Ob das Aussetzer verhindert,
+ist ungeprüft.
+
+## Werkzeug
+
+[`one_channel_gateway/gw.sh`](../one_channel_gateway/gw.sh) (Linux; `gw.sh` ohne Argumente zeigt die Hilfe):
+
+```sh
+cd one_channel_gateway
+./gw.sh bauen      pulsartronic
+./gw.sh sichern    /dev/ttyUSB0 sicherung.bin       # immer zuerst
+./gw.sh flashen    /dev/ttyUSB0 pulsartronic        # Programm; Einstellungen bleiben
+./gw.sh zurueck    /dev/ttyUSB0 sicherung.bin       # alter Stand komplett zurück
+./gw.sh fs-lesen   /dev/ttyUSB0 pulsartronic dateien/
+./gw.sh fs-schreiben /dev/ttyUSB0 pulsartronic dateien/
+```
+
+Geprüft am 18.12.2026: `bauen`, `fs-lesen` aus einer Sicherungsdatei und `fs-packen` (Hin und zurück gleiche Dateien,
+beide Dateisysteme). `sichern`, `zurueck`, `flashen` und `fs-schreiben` sind als Skriptaufruf ungetestet.
+
+!!! danger "Sicherungen enthalten Passwörter"
+    Ein Flash-Abbild enthält WLAN-Kennwörter im Klartext, bei things4u auch eingetragene Sitzungsschlüssel.
+    Nicht weitergeben und nicht ins Repo legen (`*.bin` steht in `.gitignore`).
+
+## pulsartronic
+
+### Bauen und flashen
+
+```sh
+./gw.sh bauen pulsartronic
+./gw.sh flashen /dev/ttyUSB0 pulsartronic
+```
+
+Es gibt nichts vorher einzutragen. Der Autor warnt, dass mit Core 3.0.2 die Web-Seite nicht richtig ausgeliefert wird
+(`pulsartronic/README_upstream.md`), deshalb steht in `platformio.ini` Core 2.7.4.
+
+### Erste Einrichtung
+
+Vorgaben aus `pulsartronic/LoRaWANGateway/LoRaWANGateway.cpp:47` (greifen, wenn im Dateisystem nichts gespeichert ist):
+
+| Einstellung | Vorgabe |
+|---|---|
+| Eigener Zugangspunkt | `LoRa TTN Gateway <Chip-ID>`, Kennwort `12345678` |
+| Web-Login | Benutzer `admin`, Kennwort `admin` |
+| Server | `eu1.cloud.thethings.network`, Port 1700 |
+| Frequenz / SF / Bandbreite | 868,3 MHz / SF7 / 125 kHz |
+| Sync-Wort | `0x39` |
+
+1. Mit dem Zugangspunkt verbinden, die IP ist beim ESP8266 üblicherweise `192.168.4.1` (ungeprüft).
+2. Anmelden, unter WLAN das eigene Netz eintragen.
+3. Frequenz auf 868,1 MHz stellen, falls die Sender nur diesen Kanal nutzen.
+4. Login und Zugangspunkt-Kennwort ändern.
+5. Die angezeigte Gateway-ID in TTN anlegen (Frequenzplan Europe 863–870 MHz, „Require authenticated connection“ aus).
+
+Die Gateway-ID wird aus der MAC gebildet (`MAC[0..2] FF FF MAC[3..5]`, `libraries/WAN/WAN.cpp:17`); eine in
+`wan.json` gespeicherte ID hat Vorrang.
+
+### Dateien im Dateisystem
+
+| Datei | Inhalt |
+|---|---|
+| `root.json` | Schlüssel des Web-Logins |
+| `wifi/wifi.json`, `wifi/client/client.json`, `wifi/ap/ap.json` | WLAN-Modus, eigenes Netz, Zugangspunkt |
+| `wan/wan.json` | Server, Port, Gateway-ID, Position, Melde-Intervalle |
+| `rfm/rfm.json` | Frequenz, SF, Sync-Wort, Pins |
+| `system/ntp/ntp.json` | Zeitserver und Zeitzone |
+
+### Login vergessen
+
+Der Login liegt nur in `root.json`. Fehlt die Datei, gilt wieder `admin`/`admin` (Code gelesen, am Gerät ungetestet):
+
+```sh
+./gw.sh sichern /dev/ttyUSB0 vorher.bin
+./gw.sh fs-lesen vorher.bin pulsartronic dateien/
+rm dateien/root.json
+./gw.sh fs-schreiben /dev/ttyUSB0 pulsartronic dateien/
+```
+
+Alle anderen Einstellungen bleiben dabei erhalten.
+
+### Sync-Wort 0x39 statt 0x34
+
+LoRaWAN-Netze benutzen das Sync-Wort `0x34`, die Vorgabe dieser Firmware ist `0x39` (`libraries/RFM/RFM.h:46`, wird
+unverändert ins Funkmodul geschrieben, `RFM.cpp:37`). Trotzdem empfängt das Testgerät normale LoRaWAN-Uplinks:
+Der TTN Gateway Server zählte am 18.12.2026 7 gültige Pakete in 19 Minuten, das letzte zeitgleich mit dem zweiten
+Gateway. Ob mit `0x34` (in `rfm.json` als `"sw": 52`) mehr ankommt, ist ungeprüft.
+
+## things4u
+
+### Bauen und flashen
+
+```sh
+cd one_channel_gateway
+cp things4u/src/configNode.h.example things4u/src/configNode.h   # WLAN eintragen
+./gw.sh bauen things4u
+./gw.sh flashen /dev/ttyUSB0 things4u
+```
+
+`configNode.h` steht in `.gitignore`, weil sie Kennwörter enthält.
+
+**Core und OTA:** `platformio.ini` setzt Core 2.6.3 und `-D _OTA=0`. Damit entspricht der Bau dem Testgerät:
+Codesegment 355 704 statt 355 488 Byte, gleich großer Bootloader (Vergleich mit der Flash-Sicherung, 18.12.2026).
+Mit Core 3.1.2 bricht der Bau ab (`_utils.ino:474`), mit 2.5.x ebenfalls. Soll über WLAN aktualisiert werden
+(OTA), die Zeile `build_flags` entfernen (baut, am Gerät ungetestet).
+
+### Einstellungen vor dem Bau
+
+`things4u/src/configNode.h`:
+
+| Eintrag | Bedeutung |
+|---|---|
+| `wpa[]` | WLAN-Netze mit Kennwort, werden der Reihe nach probiert (`_WiFi.ino:241`) |
+| `_DESCRIPTION`, `_EMAIL`, `_LAT`, `_LON` | Angaben, die ans Netz gemeldet werden |
+| `nodes[]`, `decodes[]` | optional: Namen und Sitzungsschlüssel eigener Sender, damit die Web-Seite sie entschlüsselt anzeigt |
+
+`things4u/src/configGway.h` (Auswahl):
+
+| Schalter | Wert | Bedeutung |
+|---|---|---|
+| `_PIN_OUT` | 2 | Pinbelegung, siehe oben (Upstream: 1) |
+| `_CHANNEL` | 0 | Kanal 0 = 868,1 MHz |
+| `_SPREADING` | SF9 | Startwert; die gespeicherte Einstellung aus der Web-Seite hat Vorrang |
+| `_CAD` | 1 | Kanalerkennung (mehrere SF) |
+| `_OLED` | 0 | kein Display (Upstream: 1) |
+| `_TTNSERVER`, `_TTNPORT` | eu1, 1700 | Ziel |
+| `_GATEWAYNODE` | 0 | Gateway sendet selbst keine Sensordaten |
+| `NTP_TIMESERVER`, `NTP_TIMEZONES` | de.pool.ntp.org, 1 | Uhr (Upstream: nl, 2) |
+
+### Web-Seite
+
+Auf Port 80 ohne Login (`_wwwServer.ino:1483` ff.). Dort lassen sich unter anderem SF (`/SF=1`, `/SF=-1`), Frequenz
+(`/FREQ=1`, `/FREQ=-1`), CAD und Debug-Ausgaben umschalten; `/FORMAT` löscht das Dateisystem, `/RESET` die
+Paketstatistik und die Liste gesehener Sender, `/BOOT` die Systemzähler, `/REBOOT` startet neu. Die Einstellungen liegen in `/gwayConfig.txt`, gesehene Sender in `/gwaySeen.txt`.
+Die Seite gehört deshalb nicht ins offene Internet.
+
+## Etwas ändern
+
+1. Sicherung ziehen (`gw.sh sichern`).
+2. Quelle oder Konfiguration ändern, `gw.sh bauen`.
+3. `gw.sh flashen`: ersetzt nur das Programm, das Dateisystem ab `0x200000` bleibt.
+4. Kontrolle: in der TTN-Konsole muss das Gateway „connected“ sein und Uplinks zählen.
+5. Geht es nicht: `gw.sh zurueck` mit der Sicherung.
+
+## Fehlersuche
+
+| Beobachtung | Prüfen |
+|---|---|
+| things4u: kein WLAN | seriell mit 115200 Baud: welche SSID wird probiert? Eintrag in `wpa[]` |
+| pulsartronic: seriell stumm | normal (Ausgaben auskommentiert); Web-Oberfläche und TTN ansehen |
+| TTN „connected“, aber keine Uplinks | Frequenz und SF passen zum Sender? Pinbelegung? |
+| Uhr um Stunden daneben | Zeitzone (`NTP_TIMEZONES` bzw. `ntp.json`) |

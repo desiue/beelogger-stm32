@@ -30,3 +30,5 @@ site/
 __pycache__/
 # Hardware: Schaltpläne, Gerber (Rudolf: Gerber nicht veröffentlichen), Fotos – privat
 hardware/
+# One-Channel-Gateways: WLAN-Kennwörter nur lokal. Vorlage: configNode.h.example
+one_channel_gateway/things4u/src/configNode.h

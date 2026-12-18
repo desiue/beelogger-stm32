@@ -24,6 +24,13 @@ Stand: 06.11.2026
 
 Kompilierte Firmware (`.bin`) wird hier **nicht** verteilt (sie enthielte Schlüssel). Wer Binaries weitergibt, muss nach §6 auch den Quellcode bereitstellen – ein Link auf dieses Repo genügt.
 
+## One-Channel-Gateway-Firmwares (Fremdcode)
+
+`one_channel_gateway/pulsartronic/` ist [LoRaWANGatewaySC](https://github.com/pulsartronic/LoRaWANGatewaySC) (GPL v3),
+`one_channel_gateway/things4u/` ist [ESP-1ch-Gateway](https://github.com/things4u/ESP-1ch-Gateway) (MIT). Die
+Lizenzdateien liegen in den Ordnern, die Bibliotheken behalten ihre eigenen. Einzelheiten:
+[one_channel_gateway.md](one_channel_gateway.md).
+
 ## Bibliotheken (unverändert)
 
 | Bibliothek | Lizenz (laut Lizenzdatei bzw. Dateikopf) |
