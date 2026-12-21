@@ -65,7 +65,8 @@ cd one_channel_gateway
 ```
 
 Geprüft am 18.12.2026: `bauen`, `fs-lesen` aus einer Sicherungsdatei und `fs-packen` (Hin und zurück gleiche Dateien,
-beide Dateisysteme). `sichern`, `zurueck`, `flashen` und `fs-schreiben` sind als Skriptaufruf ungetestet.
+beide Dateisysteme). `fs-lesen` direkt vom Gerät geprüft am 21.12.2026 (things4u). `sichern`, `zurueck`, `flashen` und `fs-schreiben` sind
+als Skriptaufruf ungetestet (die Befehle selbst wurden am 18./19.12.2026 von Hand mit demselben esptool ausgeführt).
 
 !!! warning "Vor `fs-schreiben` den aktuellen Stand vom Gerät lesen"
     `fs-schreiben` ersetzt **alle** Einstellungen, auch WLAN und Web-Login. Den Ordner deshalb unmittelbar vorher mit
