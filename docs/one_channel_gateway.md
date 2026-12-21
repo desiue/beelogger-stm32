@@ -175,7 +175,7 @@ TTN findet dazu keinen Kanal und verwirft jedes Paket dieses Gateways (`ns.up.jo
 TTN-Ereignisse 18.12.2026 23:20 MEZ). Das Gateway steht dann in der Console als verbunden mit Uplinks, erscheint aber
 in keinem `rx_metadata`. Fix: `_txRx.ino:657` formatiert die Frequenz ganzzahlig.
 
-**Downlink-Fix:** Upstream hat vier Fehler rund ums Senden, hier behoben:
+**Downlink-Fix:** Upstream hat fünf Fehler rund ums Senden, hier behoben:
 
 | Fehler im Upstream | Wirkung | Fix |
 |---|---|---|
@@ -183,6 +183,7 @@ in keinem `rx_metadata`. Fix: `_txRx.ino:657` formatiert die Frequenz ganzzahlig
 | Die Kanalerkennung (CAD) stellt die I/Q-Invertierung nach dem Senden nicht zurück | wie oben, bis zu rund 2 Minuten | `_loraModem.ino:1061` |
 | `ipol` aus dem Downlink wird ignoriert, Register 0x33 bekommt 0x67 (Sendeseite nicht invertiert) | Logger erwarten Downlinks invertiert | `_loraModem.ino:853` |
 | Bei 14 dBm wird der RFO-Ausgang gewählt, beim RFM95 hängt die Antenne an PA_BOOST | fast keine Abstrahlung | `_loraModem.ino:296` |
+| Wartet die Firmware auf den Sendezeitpunkt, ist ihre Sekundenzählung danach veraltet und die Differenz läuft über | das Gateway setzt den Empfänger mitten in der Sendung neu auf, der Downlink bricht ab; betrifft jeden von TTN geplanten Downlink | `ESP-sc-gway.ino:752` und `:876` |
 
 Gemessen am 21.12.2026 mit zwei Gateways nebeneinander, Testpakete auf 868,1 MHz mit SF7:
 
@@ -190,6 +191,7 @@ Gemessen am 21.12.2026 mit zwei Gateways nebeneinander, Testpakete auf 868,1 MHz
 |---|---|---|
 | erstes empfangenes Paket nach einem Downlink | nach 108 s und 127 s | sofort (2 Versuche) |
 | Pakete von things4u, die das Nachbar-Gateway hörte | 0 von 6 | 5 von 7 |
+| gesendete Downlinks mit 0,9 bis 5 s Wartezeit (`tmst` statt `imme`, wie von TTN) | 0 von 5 | 6 von 6 |
 
 Ob ein Logger einen Downlink von things4u empfängt und ob TTN Downlinks über dieses Gateway plant, ist ungeprüft.
 Die Sendeleistung begrenzt die Firmware auf 14 dBm (`_txRx.ino:292`).
@@ -242,4 +244,5 @@ Die Seite gehört deshalb nicht ins offene Internet.
 | TTN „connected“, aber keine Uplinks | Frequenz und SF passen zum Sender? Pinbelegung? |
 | TTN zählt Uplinks, Gateway fehlt aber in `rx_metadata` | Frequenz im Paket nicht exakt (things4u ohne Frequenz-Fix: 868.099975) |
 | things4u: nach einem Downlink minutenlang keine Uplinks | Stand ohne Downlink-Fix; aus diesem Repo neu bauen und flashen |
+| things4u: Seriell zeigt `txLoraModem`, danach aber kein `TXDONE` | Sendung abgebrochen, Stand vor dem 21.12.2026 20 Uhr; aus diesem Repo neu bauen und flashen |
 | Uhr um Stunden daneben | Zeitzone (`NTP_TIMEZONES` bzw. `ntp.json`) |

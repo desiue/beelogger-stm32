@@ -747,7 +747,10 @@ void loop ()
 	// So it will kick in if there are not many messages for the gateway.
 	// Note: Be careful that it does not happen too often in normal operation.
 	//
-	if ( ((nowSeconds - statr[0].time) > _MSG_INTERVAL) &&
+	// nowSeconds ist nach loraWait() aelter als statr[0].time: ohne Vorzeichen Unterlauf -> Sendung abgebrochen.
+	// Waehrend einer Sendung nie neu aufsetzen (Zeitgrenze dafuer: S_TXDONE in stateMachine()).
+	if ( (_state != S_TX) && (_state != S_TXDONE) &&
+		((int32_t)(nowSeconds - statr[0].time) > _MSG_INTERVAL) &&
 		(msgTime <= statr[0].time) ) 
 	{
 #		if _MONITOR>=1
@@ -870,7 +873,8 @@ void loop ()
 	// 				MMM Do we need this as standard?
 	// This message will also restart the server which taken approx. 3 ms.
 	nowSeconds = now();
-    if ((nowSeconds - rstTime) >= _RST_INTERVAL) {			// Wake up every xx seconds
+    if ((_state != S_TX) && (_state != S_TXDONE) &&
+		((nowSeconds - rstTime) >= _RST_INTERVAL)) {			// Wake up every xx seconds
 
 		yield();
 		startReceiver();

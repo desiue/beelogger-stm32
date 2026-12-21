@@ -333,6 +333,7 @@ int readUdp(int packetSize)
 			
 			// Initiate the transmission of the buffer
 			// (We normally react on ALL interrupts if we are in TX state)
+			sendTime = micros();							// 7,5-s-Grenze in S_TXDONE ab Sendebeginn, nicht ab Eingang
 			txLoraModem(&LoraDown);							// Transfer. Calls sendPkt() in turn
 
 			// Copy the lastSeen data down, making room on first entry
