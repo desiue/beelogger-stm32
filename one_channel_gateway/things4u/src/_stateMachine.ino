@@ -849,6 +849,11 @@ void stateMachine()
 			}
 #			endif //_MONITOR
 
+			// Interrupts vor dem Umschalten loeschen und freigeben (wie nach RXTOUT). Vorher stand am Ende Maske 0xFF:
+			// kein CDDONE/CDDETD mehr, Gateway taub bis zum Neuaufsetzen (_MSG_INTERVAL).
+			writeRegister(REG_IRQ_FLAGS_MASK, (uint8_t) 0x00);
+			writeRegister(REG_IRQ_FLAGS, (uint8_t) 0xFF);
+
 			// After transmission reset to receiver
 			if ((gwayConfig.cad) || (gwayConfig.hop)) {				// XXX 26/02
 				// Set the state to CAD scanning
@@ -928,10 +933,6 @@ void stateMachine()
 				}
 #				endif //_MONITOR
 			}
-
-			// Transmission finifhed. Reset the all flags in the registers
-			writeRegister(REG_IRQ_FLAGS_MASK, (uint8_t) 0xFF);
-			writeRegister(REG_IRQ_FLAGS, (uint8_t) 0x00);
 
 			yield();
 		}

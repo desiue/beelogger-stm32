@@ -289,22 +289,11 @@ void  setFreq(uint32_t freq)
 // ----------------------------------------------------------------------------------------
 void setPow(uint8_t pow)
 {
-	uint8_t pac = 0x00;
-	
-	if (pow>17) {	
-		pac = 0xFF;
-	}
-	else if (pow<2) {
-		pac = 0x42;
-	}
-	else if (pow<=12) {
-		pac=0x40+pow;
-	}
-	else {
-		// 				pac = 0x40 | pow;
-		// pow = 0x0E,	pac => 0x7E
-		pac=0x70+pow;
-	}
+	// RFM95: Antenne haengt nur an PA_BOOST (Bit 7 = 1). Vorher 0x7E bei 14 dBm = RFO, praktisch keine Abstrahlung.
+	// PA_BOOST: Pout = 2 + OutputPower (dBm), Bereich 2..17
+	if (pow>17) pow = 17;
+	if (pow<2) pow = 2;
+	uint8_t pac = 0xF0 | (pow - 2);
 
 #	if _MONITOR>=1
 	if ((debug>=2) && ( pdebug & P_MAIN)) {
@@ -312,7 +301,6 @@ void setPow(uint8_t pow)
 	}
 #	endif //_MONITOR
 
-	ASSERT(((pac&0x0F)>=2) &&((pac&0x0F)<=20));
 	
 	writeRegister(REG_PAC, (uint8_t) pac);								// set register 0x09 to pac
 	return;
@@ -861,8 +849,9 @@ void txLoraModem(struct LoraDown *LoraDown)
 	// 7. prevent node to node communication
 	//writeRegister(REG_INVERTIQ, readRegister(REG_INVERTIQ) | (uint8_t)(LoraDown->iiq));	
 																		// set 0x33, (0x27 up or |0x40 down)
-	writeRegister(REG_INVERTIQ, readRegister(REG_INVERTIQ) | 0x40); 	// set 0x33 to (0x27 (reserved) | 0x40) for downstream
-	writeRegister(REG_INVERTIQ2, 0x19);
+	// Bit 0 = 0 invertiert beim Senden (Semtech: INVERTIQ_TX_ON 0x00); 0x67 sendete nicht invertiert
+	writeRegister(REG_INVERTIQ, (uint8_t)(LoraDown->ipol ? 0x66 : 0x27));
+	writeRegister(REG_INVERTIQ2, (uint8_t)(LoraDown->ipol ? 0x19 : 0x1D));
 	
 	// 8. set the IRQ mapping DIO0=TxDone, DIO1=NOP, DIO2=NOP (for 1ch gateway)
     writeRegister(REG_DIO_MAPPING_1, (uint8_t)(
@@ -974,6 +963,7 @@ void rxLoraModem()
 	// prevent node to node communication
 #	if _GWAYSCAN!=1
 	writeRegister(REG_INVERTIQ, (uint8_t) 0x27);				// 0x33, 0x27; to reset from TX
+	writeRegister(REG_INVERTIQ2, (uint8_t) 0x1D);				// 0x3B, 0x1D; to reset from TX
 #	else
 	writeRegister(REG_INVERTIQ, (uint8_t) 0x40);				// 0x33, 0x40; when receiving other gateway messages
 #	endif
@@ -1066,7 +1056,13 @@ void cadScanner()
 	
 	// 4. Set spreading Factor and CRC
 	setRate(sf, 0x04);
-	
+
+#	if _GWAYSCAN!=1
+	// Nach einem Downlink zurueckstellen, sonst sucht CAD invertiert (taub bis _RST_INTERVAL)
+	writeRegister(REG_INVERTIQ, (uint8_t) 0x27);
+	writeRegister(REG_INVERTIQ2, (uint8_t) 0x1D);
+#	endif
+
 	// listen to LORA_MAC_PREAMBLE
 	writeRegister(REG_SYNC_WORD, (uint8_t) 0x34);				// set reg 0x39 to 0x34
 	
