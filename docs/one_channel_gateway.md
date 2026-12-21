@@ -2,14 +2,15 @@
 
 [← Übersicht](README.md)
 
-Stand: 18.12.2026 · gilt für: ESP8266 (4 MB Flash) mit RFM95, EU868 · Quellen: [`one_channel_gateway/`](../one_channel_gateway/) ·
-Bauen geprüft am 18.12.2026 mit PlatformIO Core 6.2.1. Die neu gebauten Stände sind ungetestet auf einem Gerät
-(es wurde noch nichts geflasht).
+Stand: 19.12.2026 · gilt für: ESP8266 (4 MB Flash) mit RFM95, EU868 · Quellen: [`one_channel_gateway/`](../one_channel_gateway/) ·
+Bauen geprüft am 18.12.2026 mit PlatformIO Core 6.2.1. things4u aus diesem Repo läuft seit 18.12.2026 auf einem Gerät;
+das neu gebaute pulsartronic-Programm ist ungetestet (das Testgerät hat sein altes Programm behalten).
 
 !!! warning "Nur ein Kanal"
     Diese Gateways hören auf **einer** Frequenz und **einem** Spreading Factor. Sie sind keine vollwertigen
-    LoRaWAN-Gateways. Uplinks auf anderen Kanälen gehen verloren, Downlinks (OTAA-Join, Quittungen) sind unsicher
-    (ungeprüft an diesen beiden Geräten). Die beelogger-Firmware dazu passend einstellen (ein Kanal, SF7).
+    LoRaWAN-Gateways. Uplinks auf anderen Kanälen gehen verloren, Downlinks (OTAA-Join, Quittungen) sind unsicher:
+    pulsartronic hat am 19.12.2026 einen Downlink gesendet, den der Logger empfing; ein Join-Accept über ein
+    Ein-Kanal-Gateway und Downlinks über things4u sind ungeprüft. Die beelogger-Firmware dazu passend einstellen (ein Kanal, SF7).
 
 ## Welche Firmware ist das?
 
@@ -65,6 +66,11 @@ cd one_channel_gateway
 
 Geprüft am 18.12.2026: `bauen`, `fs-lesen` aus einer Sicherungsdatei und `fs-packen` (Hin und zurück gleiche Dateien,
 beide Dateisysteme). `sichern`, `zurueck`, `flashen` und `fs-schreiben` sind als Skriptaufruf ungetestet.
+
+!!! warning "Vor `fs-schreiben` den aktuellen Stand vom Gerät lesen"
+    `fs-schreiben` ersetzt **alle** Einstellungen, auch WLAN und Web-Login. Den Ordner deshalb unmittelbar vorher mit
+    `fs-lesen` vom Gerät holen, nicht aus einer älteren Sicherung. Sonst sind spätere Änderungen weg, und das
+    Gateway findet womöglich sein WLAN nicht mehr (so passiert am 18.12.2026).
 
 !!! danger "Sicherungen enthalten Passwörter"
     Ein Flash-Abbild enthält WLAN-Kennwörter im Klartext, bei things4u auch eingetragene Sitzungsschlüssel.
@@ -126,12 +132,23 @@ rm dateien/root.json
 
 Alle anderen Einstellungen bleiben dabei erhalten.
 
+### Frequenzgrenzen für Downlinks
+
+In `rfm.json` begrenzen `freq.min` und `freq.max` (in Hz) die Sendefrequenz. Liegt ein Downlink außerhalb, lehnt die
+Firmware ihn mit `TX_FREQ` ab und sendet nicht (`libraries/WAN/WAN.cpp`, `WAN::resp()`). Der Bereich muss die
+Uplink-Kanäle (RX1, z. B. 868,1 MHz) und die RX2-Frequenz 869,525 MHz einschließen. Vorgabe im Code ist 858 bis 878 MHz.
+
+Auf dem Testgerät stand `min` 868000000 und `max` 867000000, also ein leerer Bereich: Zwei Downlinks von TTN kamen an,
+gesendet wurde keiner (TTN-Status `txin 2, txok 0`, 18.12.2026). Mit `max` 870000000 wurde der nächste Downlink
+gesendet (`txin 1, txok 1`, 19.12.2026), und der Logger führte den Befehl aus.
+
 ### Sync-Wort 0x39 statt 0x34
 
 LoRaWAN-Netze benutzen das Sync-Wort `0x34`, die Vorgabe dieser Firmware ist `0x39` (`libraries/RFM/RFM.h:46`, wird
 unverändert ins Funkmodul geschrieben, `RFM.cpp:37`). Trotzdem empfängt das Testgerät normale LoRaWAN-Uplinks:
 Der TTN Gateway Server zählte am 18.12.2026 7 gültige Pakete in 19 Minuten, das letzte zeitgleich mit dem zweiten
-Gateway. Ob mit `0x34` (in `rfm.json` als `"sw": 52`) mehr ankommt, ist ungeprüft.
+Gateway. Ob mit `0x34` (in `rfm.json` als `"sw": 52`) mehr ankommt, ist ungeprüft. Downlinks sendet die Firmware mit
+demselben Sync-Wort; ein beelogger hat einen Downlink mit `0x39` empfangen (19.12.2026, ein Versuch).
 
 ## things4u
 
@@ -199,7 +216,8 @@ Die Seite gehört deshalb nicht ins offene Internet.
 | Beobachtung | Prüfen |
 |---|---|
 | things4u: kein WLAN | seriell mit 115200 Baud: welche SSID wird probiert? Eintrag in `wpa[]` |
-| pulsartronic: seriell stumm | normal (Ausgaben auskommentiert); Web-Oberfläche und TTN ansehen |
+| pulsartronic: seriell fast stumm | 9600 Baud einstellen; es kommen nur wenige Startmeldungen (`Starting WAN system`, `Connected to`), mehr zeigen Web-Oberfläche und TTN |
+| pulsartronic: TTN-Status zeigt `txin` größer als `txok` | Downlinks kommen an, werden aber nicht gesendet: `freq.min`/`freq.max` in `rfm.json` prüfen |
 | TTN „connected“, aber keine Uplinks | Frequenz und SF passen zum Sender? Pinbelegung? |
 | TTN zählt Uplinks, Gateway fehlt aber in `rx_metadata` | Frequenz im Paket nicht exakt (things4u ohne Frequenz-Fix: 868.099975) |
 | Uhr um Stunden daneben | Zeitzone (`NTP_TIMEZONES` bzw. `ntp.json`) |
