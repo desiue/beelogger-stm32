@@ -18,14 +18,21 @@ Logger-Ordner auf 0600 (Zeile 911), `lora_downlink.php` schreibt auf `community.
 `local_Updater.php` sind geändert, `local_install.php` und `local_CSV_Split_Archiv.php` liegen bei.
 Überblick über den Datenweg: [architektur.md](architektur.md).
 
-**Was öffentlich zu haben ist** (gemessen 04.12.2026 mit `scripts/stand-pruefen.sh server`): Die
+**Was öffentlich zu haben ist** (gemessen 21.12.2026 mit `scripts/stand-pruefen.sh server`): Die
 [Release-Seite](https://beelogger.de/webserver/webserver-skripte/webserver-skripte-release/) bietet
-`M41_261202_ServerSkripte.zip` an (laut beelogger-Team online seit 03.12.2026; Download vom 04.12.2026
-byte-gleich mit dem vorab geschickten Paket M41_261202). Die Downloads-Seite bietet kein Server-Paket mehr an
-(bis 19.11.2026 `M35_260909_ServerSkripte.zip`). Die Beschreibung auf dieser Seite ist gegen M41_261122 geprüft,
-nicht gegen M41_261202. Die Pakete M40_261109, M41_261110a, M41_261122, M41_261201 und M41_261202 hat das
-beelogger-Team für die Tests vorab geschickt; M41 läuft laut beelogger-Team (Mail 17.11.2026) bereits auf
-`community.beelogger.de`. Die Version dort ist von außen nicht ablesbar (`$show_version=0` in `beelogger_show.php`).
+`M41_261207_ServerSkripte.zip` an (Download-Kennung `?ddownload=215031`, dieselbe wie am 04.12.2026, als dahinter
+noch M41_261202 lag; SHA-256 des Pakets vom 21.12.: `e7df44e3…b66b8f0`). Gegenüber M41_261202 (Dateivergleich
+21.12.2026, ohne Zeilenenden) unterscheiden sich nur vier Dateien: `beelogger1/beelogger_show.php`,
+`beelogger1/beelogger_sml.php`, `beelogger_mobileCheck.php` und `beelogger_mobileWatch.php`. Die https-Prüfung
+(„bitte mit https:// aufrufen“) gilt wieder nur für `community.beelogger.de`; M41_261202 hatte sie für jede Adresse
+außer `192.168.178.*` eingebaut. `beelogger_log.php`, `beelogger_config.php`, `lora_downlink.php` und
+`beelogger_cron21.php` sind unverändert, die Datenannahme ist also gleich. Die Downloads-Seite bietet kein
+Server-Paket mehr an (bis 19.11.2026 `M35_260909_ServerSkripte.zip`). Die Beschreibung auf dieser Seite ist gegen
+M41_261122 geprüft, nicht gegen M41_261202 oder M41_261207. Die Pakete M40_261109, M41_261110a, M41_261122,
+M41_261201 und M41_261202 hat das beelogger-Team für die Tests vorab geschickt; M41 läuft laut beelogger-Team
+(Mail 17.11.2026) bereits auf `community.beelogger.de`. Die Version dort ist von außen nicht ablesbar
+(`$show_version=0` in `beelogger_show.php`). Auf dem eigenen Server (majkic) läuft M41_261202 (Einspielung
+04.12.2026); M41_261207 ist dort nicht eingespielt.
 
 ## Ordner und Dateien
 
