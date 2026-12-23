@@ -9,9 +9,9 @@ das neu gebaute pulsartronic-Programm ist ungetestet (das Testgerät hat sein al
 !!! warning "Nur ein Kanal"
     Diese Gateways hören auf **einer** Frequenz und **einem** Spreading Factor. Sie sind keine vollwertigen
     LoRaWAN-Gateways. Uplinks auf anderen Kanälen gehen verloren, Downlinks (OTAA-Join, Quittungen) sind unsicher:
-    pulsartronic hat am 19.12.2026 einen Downlink gesendet, den der Logger empfing. things4u sendet mit dem
-    Downlink-Fix hörbar (21.12.2026, siehe unten), der Empfang durch einen Logger ist ungeprüft, ebenso ein Join-Accept
-    über ein Ein-Kanal-Gateway. Die beelogger-Firmware dazu passend einstellen (ein Kanal, SF7).
+    Downlinks über beide Firmwares kamen am Logger an (Messung 23.12.2026, beelogger08 mit Sendeplan-Firmware,
+    Gateway-Wahl per TTN-Sperre `downlink_path_constraint`): things4u (mit Downlink-Fix, siehe unten) 3 von 3,
+    pulsartronic 1 von 1 (dazu ein Downlink am 19.12.2026). Ein Join-Accept über ein Ein-Kanal-Gateway ist ungeprüft. Die beelogger-Firmware dazu passend einstellen (ein Kanal, SF7).
 
 ## Welche Firmware ist das?
 
@@ -193,7 +193,10 @@ Gemessen am 21.12.2026 mit zwei Gateways nebeneinander, Testpakete auf 868,1 MHz
 | Pakete von things4u, die das Nachbar-Gateway hörte | 0 von 6 | 5 von 7 |
 | gesendete Downlinks mit 0,9 bis 5 s Wartezeit (`tmst` statt `imme`, wie von TTN) | 0 von 5 | 6 von 6 |
 
-Ob ein Logger einen Downlink von things4u empfängt und ob TTN Downlinks über dieses Gateway plant, ist ungeprüft.
+TTN plant Downlinks über things4u, wenn es das einzige Gateway ist, das den Uplink hörte (oder die anderen per
+`downlink_path_constraint` gesperrt sind). Am 23.12.2026 kamen 3 von 3 solcher Downlinks beim Logger an
+(beelogger08, Kennung: nächster Uplink trägt `Service 90`, `src/STM32_sendeplan.ino:313`). Hören mehrere Gateways
+den Uplink, wählt TTN meist ein anderes (21.12.2026: 0 von 13 über things4u).
 Die Sendeleistung begrenzt die Firmware auf 14 dBm (`_txRx.ino:292`).
 
 ### Einstellungen vor dem Bau
