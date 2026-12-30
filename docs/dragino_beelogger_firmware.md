@@ -44,11 +44,17 @@ Die Klemmennummern sind die des Pinbilds „LSN50 v2“ im Handbuch (siehe Hinwe
 [dragino_lsn50.md](dragino_lsn50.md#9-verdrahtung)). Ob der Teiler für PA0/PA1 am Gerät stimmt, ist ungetestet:
 am Testgerät zeigte `Akku(PA0)` 0,000 V, weil der Teiler noch nicht angeschlossen war.
 
+**Betrieb mit der Original-Batterie (Li-SOCl2, 3,6 V), ohne Teiler:** Der Formatter nimmt dann die vom Chip gemessene
+Versorgungsspannung (Byte 0–1) als `VBatt`. An der Firmware ist dafür nichts zu ändern. Am 30.12.2026 standen in den
+Paketen 3,598 V (Gerät 2) und 3,612 V (Gerät 1). Am Server gehören dazu die Schwellen 3,4 / 3,55 V, siehe
+[dragino_lsn50.md](dragino_lsn50.md#akku-anzeige-auf-dem-beelogger-server-anpassen). Mit Akku und Spannungsregler
+zeigt VDD nur die Reglerspannung, dann ist der Teiler an PA0 nötig.
+
 ## Datenpaket `MOD=10` (FPort 2, 18 Byte)
 
 | Byte | Inhalt |
 |---|---|
-| 0–1 | Versorgung VDD in mV (wird nicht weitergegeben) |
+| 0–1 | Versorgung VDD in mV (der Formatter nimmt sie als `VBatt`, solange PA0 unter 2,0 V liegt) |
 | 2–3 | DS18B20 in 1/10 °C, mit Vorzeichen (0x7FFF = kein Fühler) |
 | 4–5 | Akku (PA0) in mV |
 | 6 | Status: Betriebsart − 1 in Bit 2–6, **Bit 7 = Arbeitsschalter** |
@@ -78,7 +84,9 @@ function decodeUplink(input) {
     return { data: data };
   }
   if (mode === 10 && b.length >= 17) {           // eigene Firmware, 4 Waagen
-    data.VBatt = ((b[4] << 8) | b[5]) / 1000;
+    var akku = (b[4] << 8) | b[5];               // PA0 mal Teiler
+    if (akku < 2000) akku = (b[0] << 8) | b[1];  // kein Teiler an PA0: Versorgung VDD = Batterie
+    data.VBatt = akku / 1000;
     data.VSolar = ((b[7] << 8) | b[8]) / 1000;
     if (b[6] & 0x80) data.Service = 99;          // Arbeitsschalter
     else if (b.length >= 18) data.Service = b[17];  // aktive Zeit des vorigen Zyklus in s
