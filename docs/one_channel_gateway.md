@@ -2,7 +2,7 @@
 
 [← Übersicht](README.md)
 
-Stand: 21.12.2026 · gilt für: ESP8266 (4 MB Flash) mit RFM95, EU868 · Quellen: [`one_channel_gateway/`](../one_channel_gateway/) ·
+Stand: 30.12.2026 · gilt für: ESP8266 (4 MB Flash) mit RFM95, EU868 · Quellen: [`one_channel_gateway/`](../one_channel_gateway/) ·
 Bauen geprüft am 18.12.2026 mit PlatformIO Core 6.2.1. things4u aus diesem Repo läuft auf einem Gerät (geflasht 18.12.2026, mit Downlink-Fix 21.12.2026);
 das neu gebaute pulsartronic-Programm ist ungetestet (das Testgerät hat sein altes Programm behalten).
 
@@ -50,6 +50,22 @@ Anleitungen der Autoren mit Aufbau (verlinkt, nicht mit dem Code abgeglichen):
 
 An beiden Testgeräten wurde am 18.12.2026 ein Elko 220 µF zwischen 3,3 V und GND gelötet. Ob das Aussetzer verhindert,
 ist ungeprüft.
+
+## Dauertest
+
+Beide Testgeräte liefen vom 23. bis 30.12.2026 im selben WLAN an eigenen Netzteilen und wurden stündlich abgefragt
+(169 Messungen je Gerät: Ping, Web-Seite, Status im TTN Gateway Server; Auswertung 30.12.2026):
+
+| | pulsartronic (altes Programm des Testgeräts) | things4u (aus diesem Repo, mit allen Fixes) |
+|---|---|---|
+| nicht erreichbar | 1 Messung am 23.12., für einen Test absichtlich ohne Strom | nie |
+| Neustarts | nicht erfasst | keiner (Boots-Zähler unverändert) |
+| TTN-Verbindung ab 23.12. abends | ohne Abbruch | ohne Abbruch |
+| Uplinks je Stunde (160 Stunden) | 7,8 | 6,4 |
+| Stunden ohne Uplink | 0 | 0 |
+
+Die Uplinks hängen von den Sendern in der Umgebung und vom Aufstellort ab; die beiden Zahlen sind kein Vergleich der
+Firmwares. Wie viele Pakete wegen des einen Kanals verloren gingen, wurde nicht gemessen.
 
 ## Werkzeug
 
