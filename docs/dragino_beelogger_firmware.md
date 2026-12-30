@@ -194,7 +194,7 @@ Formatfehler wieder auftauchen. Außerdem verlor `AT+WEIGAP` nach jedem Neustart
 | Kontrolle | 10,99 bis 11,00 kg, Rest 0,00 kg | 11,00 kg, unbelastete Waage 0,00 kg |
 | Server | `Quad10` (+ `beeloggerQ10_1..4`) | `Quad11` (+ `beeloggerQ11_1..4`) |
 | Akku/Solar | Akku (PA0) 0,000 V (kein Teiler), Solar 1,47 V | Akku 0,11 V, Solar 1,45 V (kein Teiler) |
-| Besonderes | Arbeitsschalter PB14 abgenommen; neuer Li-Ion-Akku (eingesetzt 17.12.2026 gegen 20:45, Protokoll) | Arbeitsschalter: nicht abgenommen |
+| Besonderes | Arbeitsschalter PB14 abgenommen; neue Li-SOCl2-Batterie 3,6 V, nicht ladbar (eingesetzt 17.12.2026) | Arbeitsschalter: nicht abgenommen |
 
 Gerät 1 hatte vorher die Original-Firmware (`MOD=5`). Seine Zwei-Waagen-Verdrahtung entspricht der von Gerät 2 für
 W1/W2, nicht der Angabe aus einer alten Notiz (PA12/PB13).
