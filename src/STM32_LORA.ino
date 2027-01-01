@@ -562,7 +562,7 @@ byte prep_payload() {
   debugprintln(payload[cnt_pld]);
   cnt_pld++;
 
-#if (Anzahl_Sensoren_Gewicht < 3)  // Beutensensor nur wenn bis zu zwei Waagen
+#if (Anzahl_Sensoren_Gewicht < 3) || (Beute1 > 0)  // Beutensensor 1 auch bei 3-4 Waagen, wenn konfiguriert
   if (SensorTemp[Beute1] != No_Val) {
     Value_send = (int16_t)(SensorTemp[Beute1] * 100.0);  // in 100stel grad
     //payload[cnt_pld] = TYPE_TEMP;

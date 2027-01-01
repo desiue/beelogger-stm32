@@ -43,8 +43,8 @@ Reihenfolge der Bitnummern hintereinander. Fehlt ein Sensor, fehlt sein Feld, un
 | 3 | `VSolar` | 2 | uint16 | ÷ 1000 → V | immer |
 | 4 | `Licht` | 2 | uint16 | Lux (max. 65500) | Lichtsensor vorhanden |
 | 5 | `Gewicht` | 2 | int16 | ÷ 100 → kg | immer (Waage 1) |
-| 6 | `TempIn` | 2 | int16 | ÷ 100 → °C | Beutensensor 1, nur bei 1–2 Waagen |
-| 7 | `FeuchteIn` | 1 | uint8 | % | Beutensensor 1, nur bei 1–2 Waagen |
+| 6 | `TempIn` | 2 | int16 | ÷ 100 → °C | Beutensensor 1, bei 3–4 Waagen nur mit `Beute1` > 0 (`src/STM32_LORA.ino:565`) |
+| 7 | `FeuchteIn` | 1 | uint8 | % | Beutensensor 1, wie `TempIn`, nur mit Feuchtesensor (`src/STM32_LORA.ino:565`) |
 | 8 | `Gewicht2` | 2 | int16 | ÷ 100 → kg | ab 2 Waagen |
 | 9 | `TempIn2` | 2 | int16 | ÷ 100 → °C | Beutensensor 2, nur bei 2 Waagen |
 | 10 | `FeuchteIn2` | 1 | uint8 | % | Beutensensor 2, nur bei 2 Waagen |
