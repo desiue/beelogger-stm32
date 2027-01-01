@@ -79,7 +79,7 @@ Die Bau-Kopie mit Schlüsseln liegt in `lokal/beelogger_LORA_261107/` (gitignore
    #endif
    ```
 2. `Config_MULTI.h`: Eichung `Kalib_Spannung = 5180` und `Kalib_Bitwert = 3087`. Gemessen wurden 5,18 V am 5-V-Pin mit Rohwert 3087. Bei anderem Teiler neu eichen: mit 1000/100 bauen, dann gilt Rohwert = angezeigte Volt × 100.
-3. `Config_MULTI.h`: `Beute1 8`, damit der erste DS18B20 als Stocktemperatur gesendet wird. Mit `Beute1 0` sendet der Sketch die Temperatur der Uhr (bei der Nachbildung fest 20,00 °C).
+3. `Config_MULTI.h`: `Beute1 8`, damit der erste DS18B20 als Stocktemperatur gesendet wird. Mit `Beute1 0` sendet der Sketch die Temperatur der Uhr (bei der Nachbildung fest 20,00 °C). Steht dort −1,75 °C, hat der Nano auf I²C nicht geantwortet: Beide Temperaturregister werden dann als 0xFF gelesen (`lib/Sodaq_DS3231-master/src/Sodaq_DS3231.cpp:369`).
 4. `Config_LORA.h`: ABP-Schlüssel des TTN-Geräts. Anlegen mit [`scripts/ttn-abp-anlegen.py`](../scripts/ttn-abp-anlegen.py).
 
 Der zweite DS18B20 wird mit `Anzahl_Sensoren_DS18B20 1` nicht gesendet. Bei Single (eine Waage) erlaubt die Sensormatrix nur Nr. 1–8.
