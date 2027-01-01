@@ -2,9 +2,9 @@
 
 [← Übersicht](README.md) · [Dragino mit Original-Firmware](dragino_lsn50.md)
 
-Stand: 17.12.2026 · gilt für: Dragino LSN50 v2 mit eigener Firmware „beelogger“ (Betriebsart `AT+MOD=10`), EU868 ·
-geprüft am Gerät (zwei Testgeräte) am 02.12. und 17.12.2026 · geprüft gegen Code: Bau-Repo `lokal/dragino-firmware/gcc-bau`
-(nicht öffentlich), Commit ba6bf30. Zeilen mit „ungetestet“ sind nicht am Gerät nachvollzogen.
+Stand: 01.01.2027 · gilt für: Dragino LSN50 v2 mit eigener Firmware „beelogger“ (Betriebsart `AT+MOD=10`), EU868 ·
+geprüft am Gerät (zwei Testgeräte) am 02.12., 17.12.2026 und 01.01.2027 · geprüft gegen Code: Bau-Repo `lokal/dragino-firmware/gcc-bau`
+(nicht öffentlich), Commit 81f6cd3. Zeilen mit „ungetestet“ sind nicht am Gerät nachvollzogen.
 
 **Das ist ein Experiment an einem Testgerät, kein Produkt zum Nachbauen.** Die Firmware und ihre Binärdateien werden hier
 nicht veröffentlicht: Das Weitergaberecht am Dragino-Quellcode und der Flash-Weg ohne Verlust der Werksschlüssel
@@ -23,7 +23,8 @@ Die Original-Firmware liest nur eine Waage (HX711, Kanal A). Die eigene Betriebs
 
 Sie ist für einen Aufbau wie beim beelogger gedacht: 18650-Akku, Solarlader, Spannungsregler statt der
 nicht aufladbaren Li-SOCl2-Zelle. Die Messung selbst: gemeinsamer Takt, je Kanal 5 Wandlungen verworfen und 10 gelesen,
-sortiert, Mittel aus den mittleren 8; ein fehlender HX711 fällt heraus, Zeitgrenze 1 s je Wandlung.
+sortiert, Mittel aus den mittleren 8; ein fehlender HX711 fällt heraus. Seit Bau 81f6cd3 gilt eine Zeitgrenze von
+2,5 s je Wandlung (vorher 1 s), und eine abgebrochene Messreihe wird bis zu 2 × wiederholt (`beelogger.c:9,31`).
 
 ## Verdrahtung
 
@@ -128,7 +129,7 @@ Terminal wie in [dragino_lsn50.md](dragino_lsn50.md) (9600 Baud, CR+LF). Nach `A
 | `AT+BWKAL=n,gramm` | Kalibrieren mit aufgelegtem Prüfgewicht (Gramm) |
 | `AT+BWSKAL=n,wert` | Skalierung (Rohwert je kg) direkt setzen |
 | `AT+BWTEIL=akku,solar` | Teilerfaktoren für PA0/PA1 (Vorgabe 2,0 / 3,0) |
-| `AT+BWMESS` | alle Waagen, Akku und Solar einmal messen und anzeigen |
+| `AT+BWMESS` | alle Waagen, Akku und Solar einmal messen und anzeigen; seit Bau 81f6cd3 auch „Wiederholungen“ (`beelogger.c:236`, Anzeige am Gerät ungetestet) |
 | `AT+BWSCHALT=min` | Höchstdauer der Pause beim Arbeitsschalter, 5–240 min; `=?` liest zurück |
 
 Beispiel Kalibrierung (Gerät 2, 17.12.2026): `AT+BWTARA=0` (alle leer), dann je Waage 11,000 kg auflegen und
@@ -179,6 +180,9 @@ Abnahme am Testgerät, 17.12.2026 (Seriell-Log und Server `Quad10`, Uhrzeit MEZ)
   Flash in eine Datei, schreibt dann nur die zwei Abbilder (`fw_a` ca. 96 KB, `fw_b` ca. 12 KB), liest zurück und vergleicht.
   Die **Werksseiten** (Schlüssel, DevEUI) bleiben unverändert. Eine gesperrte UID verhindert, dass versehentlich das falsche
   Gerät beschrieben wird. Der ROM-Bootloader wird über den Schalter ISP auf der Platine und RESET gestartet (USB-Seriell-Adapter), Dauer ca. 9 Minuten.
+- **Flashen über WLAN:** Am 01.01.2027 wurden beide Geräte über einen ESP32 mit serieller Netzbrücke (RFC 2217) beschrieben, je ca. 6 Minuten
+  (15:08–15:14 und 15:22–15:28), ohne Lese- oder Schreibwiederholung. ISP-Schalter und RESET bleiben Handgriffe. Der Bootloader des
+  STM32L072 nimmt höchstens 128 Byte je Schreibbefehl.
 - **Nach dem Flash:** `AT+MOD=10`, `AT+BWANZ`, Tara und Kalibrierung, `ATZ` (Neu-Join). Kalibrierung und Tara bleiben bei
   jedem weiteren Flash erhalten (EEPROM).
 
@@ -190,13 +194,14 @@ in 20 weiteren AT-Befehlen. Behoben durch `unsigned int`/`uint32_t` als Ziel; de
 Formatfehler wieder auftauchen. Außerdem verlor `AT+WEIGAP` nach jedem Neustart die Nachkommastelle (Ganzzahl-Division,
 `lora.c:1313`): in der eigenen Firmware behoben.
 
-## Die zwei Testgeräte (Stand 17.12.2026)
+## Die zwei Testgeräte (Stand 01.01.2027)
 
 | | Gerät 2 | Gerät 1 |
 |---|---|---|
 | Waagen | 4 (2 HX711: DT PB12 / PB13, Takt PA11) | 2 (1 HX711: DT PB12 = Klemme 20, Takt PA11 = Klemme 23) |
 | `AT+BWANZ` | 4 | 2 |
-| Firmware | Bau ba6bf30, geflasht 17.12. 23:00–23:05 (davor 21:51 Schalter, 22:25 Vorgabe 120 min) | Bau ba6bf30, geflasht 17.12. 23:15–23:24 |
+| Firmware | Bau 81f6cd3, geflasht 01.01.2027 15:22–15:28 (davor ba6bf30 vom 17.12.) | Bau 81f6cd3, geflasht 01.01.2027 15:08–15:14 (davor ba6bf30 vom 17.12.) |
+| Gewichte vor → nach dem Flash (Server) | 46,87 / 43,58 / 39,67 / 35,93 kg → 46,86 / 43,67 / 39,71 / 35,91 kg | 56,64 / 52,71 kg → 56,69 / 52,74 kg |
 | Tara (roh) | W1 27984 · W2 12943 · W3 21137 · W4 8598 | W1 69254 · W2 53905 |
 | Skalierung (11,000 kg) | W1 22640,4 · W2 5527,8 · W3 22649,3 · W4 5706,9 | W1 29851,0 · W2 7460,1 |
 | Kontrolle | 10,99 bis 11,00 kg, Rest 0,00 kg | 11,00 kg, unbelastete Waage 0,00 kg |
@@ -207,7 +212,7 @@ Formatfehler wieder auftauchen. Außerdem verlor `AT+WEIGAP` nach jedem Neustart
 Gerät 1 hatte vorher die Original-Firmware (`MOD=5`). Seine Zwei-Waagen-Verdrahtung entspricht der von Gerät 2 für
 W1/W2, nicht der Angabe aus einer alten Notiz (PA12/PB13).
 
-Beobachtung ohne Ursache: `AT+BWMESS` meldet an Gerät 1 bei etwa 1 von 6 Messungen „kein HX711“ für eine Waage (die nächste
+Beobachtung mit Bau ba6bf30, ohne belegte Ursache: `AT+BWMESS` meldete an Gerät 1 bei etwa 1 von 6 Messungen „kein HX711“ für eine Waage (die nächste
 Messung ist wieder in Ordnung). `AT+BWSCHALT=?` zeigte an Gerät 1 einmal „PB14 an“ ohne angeschlossenen Schalter, danach
 „aus“ (offener Eingang, schwebt vermutlich).
 
@@ -224,7 +229,9 @@ dieselbe Fassung. Mit der Original-Firmware gilt der Aufbau aus
 - Pausenende des Arbeitsschalters nach 120 min ungetestet; an Gerät 1 nicht abgenommen.
 - Teiler für Akku (PA0) und Solar (PA1) nicht angeschlossen, Anzeige 0,000 V bzw. 0,11 V.
 - Aktive Zeit (`Service`) nur mit wenigen Uplinks gemessen, nicht gegen das Seriell-Log ausgezählt.
-- „kein HX711“-Aussetzer an Gerät 1: Ursache offen.
+- Fehlende Waagenwerte mit Bau ba6bf30 (17.–30.12.2026): Gerät 1 in 98 von 1784 Zeilen, Gerät 2 in 19 von 1791 Zeilen (nur Waage 2).
+  Verdacht: die Uhr springt beim Lesen um 1 s zurück und die Messung bricht zu früh ab; am Gerät nicht belegt. Bau 81f6cd3 soll das
+  abfangen. Ob die Aussetzer weg sind, ist noch nicht ausgezählt.
 - Gerät 2: Waage 2 fehlte im Uplink 17.12.2026 23:53 (Server `Quad10`, Feld leer), ab 00:03 wieder da; Ursache offen
   (kein Seriell-Log, TTN-Speicher erst ab 18.12.2026 00:13 aktiv).
 - Ruhestrom, Betrieb mit Solar, Flash-Weg für Dritte, Weitergaberecht: nicht geklärt.
